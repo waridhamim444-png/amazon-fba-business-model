@@ -1,6 +1,6 @@
 import React from 'react';
 import { AuditRecord, FBACaseContext } from '../types';
-import { ShieldAlert, AlertTriangle, CheckCircle2, Lock, Sparkles, ArrowRight, FileText, BarChart3, RefreshCw } from 'lucide-react';
+import { ShieldAlert, AlertTriangle, CheckCircle2, Lock, Sparkles, ArrowRight, FileText, BarChart3, RefreshCw, Compass } from 'lucide-react';
 
 interface FreeAuditSummaryViewProps {
   audit: AuditRecord;
@@ -19,29 +19,32 @@ export function FreeAuditSummaryView({
 
   return (
     <div id="free-audit-summary-section" className="space-y-6 animate-in fade-in duration-200">
-      {/* Top Banner: Free Summary Label */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 rounded-2xl p-6 text-white border border-slate-700 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* Top Banner: Free Summary Label (Dark Espresso & Gold Header) */}
+      <div className="bg-[#1C1510] rounded-2xl p-6 sm:p-7 text-[#FAF7F2] border border-[#C59A3F]/50 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
+        {/* Subtle decorative gold light */}
+        <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none" />
+
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="bg-blue-500/20 text-blue-300 border border-blue-400/30 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="bg-[#2D2115] text-[#E6CA65] border border-[#C59A3F]/60 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md shadow-2xs">
               FREE AUDIT SUMMARY
             </span>
-            <span className="text-xs text-slate-400 font-mono">ID: {audit.id}</span>
+            <span className="text-xs text-[#8A7A6B] font-mono">CASE #{audit.id.slice(0, 8)}</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            High-Level Diagnostic: ASIN <span className="text-amber-400 font-mono">{audit.asin || 'Listing'}</span>
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#FAF7F2]">
+            High-Level Diagnostic: ASIN <span className="text-[#E6CA65] font-mono">{audit.asin || 'Listing'}</span>
           </h2>
-          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Marketplace: <strong className="text-white">{audit.marketplace}</strong> • Category: <strong className="text-white">{audit.category}</strong> • Status: <strong className="text-emerald-400">{summary?.overallStatus || 'Active Audit'}</strong>
+          <p className="text-xs text-[#D5C6AA] mt-1 max-w-2xl">
+            Marketplace: <strong className="text-[#FAF7F2] font-semibold">{audit.marketplace}</strong> • Category: <strong className="text-[#FAF7F2] font-semibold">{audit.category}</strong> • Status: <strong className="text-[#E6CA65]">{summary?.overallStatus || 'Active Diagnostic'}</strong>
           </p>
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex items-center gap-2.5 w-full md:w-auto">
           <button
             id="btn-free-summary-new-audit"
             type="button"
             onClick={onNewAudit}
-            className="flex-1 md:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-600 transition flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 md:flex-initial px-4 py-2.5 bg-[#2A2016] hover:bg-[#382B1E] text-[#D5C6AA] hover:text-[#FAF7F2] text-xs font-bold rounded-xl border border-[#48392B] transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>New Audit</span>
@@ -51,146 +54,150 @@ export function FreeAuditSummaryView({
             id="btn-free-summary-unlock-top"
             type="button"
             onClick={onUnlockFullReport}
-            className="flex-1 md:flex-initial px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs font-bold rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 md:flex-initial px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] text-xs font-black rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer border border-[#E6CA65]/40"
           >
-            <Sparkles className="w-4 h-4 text-slate-950" />
+            <Sparkles className="w-4 h-4 text-[#140E09]" />
             <span>Unlock Full Report — 299৳</span>
           </button>
         </div>
       </div>
 
-      {/* High-Level Executive Takeaway */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-        <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-          <BarChart3 className="w-4 h-4 text-blue-600" />
+      {/* High-Level Executive Takeaway Card (Clean Warm Cream with Gold Accent) */}
+      <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-6 shadow-sm">
+        <div className="flex items-center gap-2.5 mb-2.5 text-xs font-bold text-[#1C1510] uppercase tracking-wider">
+          <div className="w-1.5 h-4 bg-[#C59A3F] rounded-xs" />
+          <BarChart3 className="w-4 h-4 text-[#8C6221]" />
           <span>Executive Diagnostic Overview</span>
         </div>
-        <p className="text-sm text-slate-700 leading-relaxed">
+        <p className="text-sm text-[#2D2218] leading-relaxed font-medium">
           {summary?.executiveTakeaway || 'Analysis completed with identified strategic bottlenecks and Seller Central missing data points.'}
         </p>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-          <div>Customer Problem Evaluated: <span className="font-semibold text-slate-800">"{audit.customerProblem}"</span></div>
+        <div className="mt-3.5 pt-3 border-t border-[#EBE1CD] flex flex-wrap items-center gap-4 text-xs text-[#6B5A4B]">
+          <div>Problem Statement Evaluated: <span className="font-semibold text-[#1C1510]">"{audit.customerProblem}"</span></div>
         </div>
       </div>
 
-      {/* 4 Summary Pillars Grid */}
+      {/* 4 Summary Pillars Grid (Sophisticated Cream/Beige Cards with Sharp Badges) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Box 1: Primary Causes Identified */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
+            <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#F2ECE1]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1C1510] flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#C59A3F] inline-block" />
                 1. Top Identified Root Causes
               </span>
-              <span className="text-[11px] font-medium text-slate-400">Summary</span>
+              <span className="text-[11px] font-semibold text-[#8A7A6B] bg-[#FAF7F2] px-2 py-0.5 rounded border border-[#E0D4BD]">Summary</span>
             </div>
-            <ul className="space-y-2 text-xs text-slate-700">
+            <ul className="space-y-2.5 text-xs text-[#2D2218]">
               {summary?.highLevelCauses.map((cause, idx) => (
-                <li key={idx} className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                  <span className="font-bold text-blue-600 text-xs mt-0.5">•</span>
-                  <span>{cause}</span>
+                <li key={idx} className="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-[#EBE1CD]">
+                  <span className="font-bold text-[#8C6221] text-xs mt-0.5">▪</span>
+                  <span className="font-medium text-[#2A2016]">{cause}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="mt-3 pt-2 text-[11px] text-slate-400">
-            Full root-cause mathematical breakdown & fact/assumption isolation in Full Report.
+          <div className="mt-3.5 pt-2.5 text-[11px] text-[#806E5E] border-t border-[#F2ECE1]">
+            Detailed root-cause mathematical breakdown & fact/assumption isolation available in Full Report.
           </div>
         </div>
 
         {/* Box 2: Key Missing Reports & Metrics */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+            <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#F2ECE1]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1C1510] flex items-center gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#C59A3F]" />
                 2. Critical Missing Seller Central Data
               </span>
-              <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-[#7A5318] bg-[#FAF4EB] border border-[#DFCBB0] px-2 py-0.5 rounded">
                 Action Required
               </span>
             </div>
-            <ul className="space-y-2 text-xs text-slate-700">
+            <ul className="space-y-2.5 text-xs text-[#2D2218]">
               {summary?.keyMissingReports.map((metric, idx) => (
-                <li key={idx} className="flex items-start gap-2 bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 text-amber-950">
-                  <span className="font-bold text-amber-600 text-xs mt-0.5">⚠️</span>
-                  <span><strong>{metric}:</strong> Required from Seller Central to verify exact flywheel discrepancy.</span>
+                <li key={idx} className="flex items-start gap-2 bg-[#FAF4EB] p-3 rounded-xl border border-[#E0D4BD] text-[#3D2B13]">
+                  <span className="font-bold text-[#C59A3F] text-xs mt-0.5">⚠️</span>
+                  <span><strong className="text-[#1C1510]">{metric}:</strong> Required from Seller Central to verify exact flywheel discrepancy.</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="mt-3 pt-2 text-[11px] text-slate-400">
-            Interactive inputs & report navigation map available in Full Report.
+          <div className="mt-3.5 pt-2.5 text-[11px] text-[#806E5E] border-t border-[#F2ECE1]">
+            Interactive input matrix & report navigation map available in Full Report.
           </div>
         </div>
 
         {/* Box 3: High-Level Recommendations */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                3. High-ROI Actionable Focus
+            <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#F2ECE1]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1C1510] flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#8C6221]" />
+                3. High-ROI Strategic Focus
               </span>
-              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-[#4B3B2B] bg-[#FAF7F2] border border-[#E0D4BD] px-2 py-0.5 rounded">
                 TOS Compliant
               </span>
             </div>
-            <ul className="space-y-2 text-xs text-slate-700">
+            <ul className="space-y-2.5 text-xs text-[#2D2218]">
               {summary?.highLevelRecommendations.map((rec, idx) => (
-                <li key={idx} className="flex items-start gap-2 bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100 text-emerald-950">
-                  <span className="font-bold text-emerald-600 text-xs mt-0.5">✓</span>
-                  <span>{rec}</span>
+                <li key={idx} className="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-xl border border-[#EBE1CD] text-[#2A2016]">
+                  <span className="font-bold text-[#8C6221] text-xs mt-0.5">✓</span>
+                  <span className="font-medium">{rec}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="mt-3 pt-2 text-[11px] text-slate-400">
-            Phased 3-stage SOP execution timetable detailed in Full Report.
+          <div className="mt-3.5 pt-2.5 text-[11px] text-[#806E5E] border-t border-[#F2ECE1]">
+            Phased 3-stage SOP execution timeline detailed in Full Report.
           </div>
         </div>
 
         {/* Box 4: Major Risks & Guardrails */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-red-900 flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-red-600" />
+            <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#F2ECE1]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1C1510] flex items-center gap-2">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#991B1B]" />
                 4. Primary Risk Guardrails
               </span>
-              <span className="text-[11px] font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-[#991B1B] bg-[#FEF2F2] border border-[#FCA5A5] px-2 py-0.5 rounded">
                 Policy Safety
               </span>
             </div>
-            <ul className="space-y-2 text-xs text-slate-700">
+            <ul className="space-y-2.5 text-xs text-[#2D2218]">
               {summary?.majorRisks.map((risk, idx) => (
-                <li key={idx} className="flex items-start gap-2 bg-red-50/50 p-2.5 rounded-lg border border-red-100 text-red-950">
-                  <span className="font-bold text-red-600 text-xs mt-0.5">🛡️</span>
-                  <span>{risk}</span>
+                <li key={idx} className="flex items-start gap-2 bg-[#FEF2F2]/60 p-3 rounded-xl border border-[#FCA5A5]/60 text-[#7F1D1D]">
+                  <span className="font-bold text-[#DC2626] text-xs mt-0.5">🛡️</span>
+                  <span className="font-medium">{risk}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="mt-3 pt-2 text-[11px] text-slate-400">
-            Detailed Amazon Section 3 BSA & review-gating rules in Full Report.
+          <div className="mt-3.5 pt-2.5 text-[11px] text-[#806E5E] border-t border-[#F2ECE1]">
+            Detailed Amazon Section 3 BSA & review-gating guidelines in Full Report.
           </div>
         </div>
       </div>
 
-      {/* Prominent Paid Unlock Callout Card */}
-      <div className="bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white border-2 border-amber-500/30 shadow-2xl relative overflow-hidden">
+      {/* Prominent Paid Unlock Callout Card (Deep Espresso Luxury Card with Gold Accents) */}
+      <div className="bg-[#17110C] rounded-2xl p-7 sm:p-9 text-[#FAF7F2] border-2 border-[#C59A3F] shadow-xl relative overflow-hidden">
+        {/* Subtle decorative gold sheen */}
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-[#D4AF37]/15 via-transparent to-transparent pointer-events-none" />
+
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-md shadow-xs">
-              <Lock className="w-3.5 h-3.5" />
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 bg-[#2B2014] text-[#E6CA65] border border-[#C59A3F]/60 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-md shadow-xs">
+              <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span>FULL AUDIT REPORT — 299৳</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-[#FAF7F2] tracking-tight">
               Unlock the Complete 4-Pillar Amazon FBA Diagnostic Audit & PDF
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Unlock deep-dive root causes, the interactive Seller Central missing data matrix, step-by-step SOP phased implementation checklists, and the certified high-fidelity A4 corporate PDF export for ASIN <strong className="text-white font-mono">{audit.asin || 'Listing'}</strong>.
+            <p className="text-xs sm:text-sm text-[#D5C6AA] leading-relaxed">
+              Unlock deep-dive root causes, the interactive Seller Central missing data matrix, step-by-step SOP phased implementation checklists, and the certified high-fidelity corporate PDF export for ASIN <strong className="text-[#E6CA65] font-mono">{audit.asin || 'Listing'}</strong>.
             </p>
           </div>
 
@@ -199,12 +206,12 @@ export function FreeAuditSummaryView({
               id="btn-unlock-full-audit-action"
               type="button"
               onClick={onUnlockFullReport}
-              className="px-8 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black rounded-xl shadow-xl hover:shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer"
+              className="px-8 py-4 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] text-sm font-black rounded-xl shadow-xl hover:shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer border border-[#E6CA65]/40"
             >
               <span>Unlock Full Audit (299৳)</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-[#140E09]" />
             </button>
-            <div className="text-[11px] text-slate-400 text-center">
+            <div className="text-[11px] text-[#A89885] text-center font-medium">
               <span>Instant unlock via bKash, Nagad, Card</span>
             </div>
           </div>

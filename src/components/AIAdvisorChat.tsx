@@ -114,19 +114,19 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col h-[650px]">
+    <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col h-[650px]">
       {/* Top Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
+      <div className="flex items-center justify-between pb-4 border-b border-[#EBE1CD] shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600">
+          <div className="w-8 h-8 rounded-lg bg-[#FAF4EB] border border-[#DFCBB0] flex items-center justify-center text-[#8C6221]">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              AI FBA Strategy Advisor (Gemini 3.7 Flash)
+            <h3 className="text-sm font-bold text-[#1C1510]">
+              AI FBA Strategy Advisor (Gemini 2.5 Flash)
             </h3>
-            <p className="text-[11px] text-slate-500">
-              Context-locked to ASIN <strong className="font-mono text-slate-700">{caseContext.asin || 'Unassigned'}</strong> ({caseContext.marketplace})
+            <p className="text-[11px] text-[#6B5A4B]">
+              Context-locked to ASIN <strong className="font-mono text-[#8C6221]">{caseContext.asin || 'Unassigned'}</strong> ({caseContext.marketplace})
             </p>
           </div>
         </div>
@@ -134,25 +134,25 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleResetChat}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+            className="p-1.5 text-[#8A7A6B] hover:text-[#1C1510] hover:bg-[#FAF7F2] rounded-lg transition-colors cursor-pointer"
             title="Reset conversation"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
-          <span className="px-2 py-0.5 text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3" />
+          <span className="px-2.5 py-0.5 text-[11px] font-bold bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0] rounded-md flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3 text-[#8C6221]" />
             TOS-Strict Mode
           </span>
         </div>
       </div>
 
       {/* Quick Prompts */}
-      <div className="py-2.5 overflow-x-auto flex gap-1.5 shrink-0 border-b border-slate-50 scrollbar-none">
+      <div className="py-2.5 overflow-x-auto flex gap-1.5 shrink-0 border-b border-[#EBE1CD] scrollbar-none">
         {quickQuestions.map((q, idx) => (
           <button
             key={idx}
             onClick={() => handleSend(q)}
-            className="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-200 border border-slate-200 rounded-lg whitespace-nowrap transition-colors"
+            className="px-3 py-1.5 text-[11px] font-semibold text-[#4A3C2F] bg-[#FAF8F4] hover:bg-[#FAF4EB] hover:text-[#1C1510] hover:border-[#C59A3F]/50 border border-[#E0D4BD] rounded-lg whitespace-nowrap transition-colors cursor-pointer"
           >
             {q}
           </button>
@@ -169,22 +169,22 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
             }`}
           >
             {m.role === 'assistant' && (
-              <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-7 h-7 rounded-lg bg-[#241A13] text-[#E6CA65] border border-[#C59A3F]/40 flex items-center justify-center shrink-0 mt-0.5">
                 <Bot className="w-4 h-4" />
               </div>
             )}
 
             <div
-              className={`max-w-[85%] sm:max-w-[80%] rounded-xl p-3.5 leading-relaxed whitespace-pre-line ${
+              className={`max-w-[85%] sm:max-w-[80%] rounded-xl p-4 leading-relaxed whitespace-pre-line ${
                 m.role === 'user'
-                  ? 'bg-slate-900 text-white rounded-br-xs'
-                  : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-xs'
+                  ? 'bg-[#1C1510] text-[#FAF7F2] border border-[#382B1E] rounded-br-xs'
+                  : 'bg-[#FAF8F4] text-[#2A2016] border border-[#E0D4BD] rounded-bl-xs'
               }`}
             >
               {m.content}
               <div
                 className={`text-[10px] mt-1.5 font-mono ${
-                  m.role === 'user' ? 'text-slate-400 text-right' : 'text-slate-400'
+                  m.role === 'user' ? 'text-[#D5C6AA] text-right' : 'text-[#8A7A6B]'
                 }`}
               >
                 {m.timestamp}
@@ -192,7 +192,7 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
             </div>
 
             {m.role === 'user' && (
-              <div className="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-7 h-7 rounded-lg bg-[#E0D4BD] text-[#1C1510] flex items-center justify-center shrink-0 mt-0.5">
                 <User className="w-4 h-4" />
               </div>
             )}
@@ -201,10 +201,10 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
 
         {isLoading && (
           <div className="flex gap-3 text-xs justify-start">
-            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <div className="w-7 h-7 rounded-lg bg-[#241A13] text-[#E6CA65] border border-[#C59A3F]/40 flex items-center justify-center shrink-0">
+              <Loader2 className="w-4 h-4 animate-spin text-[#D4AF37]" />
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-500 italic flex items-center gap-2">
+            <div className="bg-[#FAF8F4] border border-[#E0D4BD] rounded-xl p-3.5 text-[#6B5A4B] italic flex items-center gap-2 font-medium">
               Analyzing marketplace mechanics & Seller Central protocols...
             </div>
           </div>
@@ -213,7 +213,7 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
       </div>
 
       {/* Input Box */}
-      <div className="pt-3 border-t border-slate-100 shrink-0">
+      <div className="pt-3 border-t border-[#EBE1CD] shrink-0">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -230,14 +230,14 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
                 ? `Ask a specific strategy question about ASIN ${caseContext.asin}...`
                 : 'Ask a specific Amazon FBA strategy or listing diagnostic question...'
             }
-            className="flex-1 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
+            className="flex-1 text-xs sm:text-sm bg-[#FAF8F4] border border-[#D5C7AF] rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-[#C59A3F] outline-none text-[#1C1510] font-medium"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-40"
+            className="px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] rounded-xl text-xs font-black flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-40 cursor-pointer border border-[#E6CA65]/30"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-3.5 h-3.5 text-[#140E09]" />
             <span>Send</span>
           </button>
         </form>

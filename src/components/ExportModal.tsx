@@ -222,7 +222,6 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
       await downloadDirectPDF(exportData, (status) => setPdfProgressText(status));
     } catch (err) {
       console.error('PDF export failed:', err);
-      // Fallback to print window
       printExecutiveReport(exportData);
     } finally {
       setIsGeneratingPDF(false);
@@ -254,39 +253,39 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#140E09]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+      <div className="bg-[#FAF7F2] rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D5C7AF] overflow-hidden">
         {/* Modal Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border-b border-slate-200 bg-slate-900 text-white gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 sm:p-6 border-b border-[#382B1E] bg-[#1C1510] text-[#FAF7F2] gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF4EB]/10 border border-[#C59A3F]/30 flex items-center justify-center text-[#E6CA65] shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-[#FAF7F2] tracking-tight font-serif">
                   Amazon FBA Business Analysis Audit Report
                 </h3>
-                <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-amber-500 text-slate-950 rounded uppercase tracking-wider">
+                <span className="hidden sm:inline-block px-2.5 py-0.5 text-[10px] font-black bg-[#C59A3F] text-[#140E09] rounded-md uppercase tracking-wider">
                   Client Deliverable
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
-                Target ASIN: <span className="font-mono font-bold text-amber-300">{targetAsin}</span> • Marketplace: <span className="font-semibold text-slate-200">Amazon {marketplace}</span>
+              <p className="text-xs text-[#D5C6AA]">
+                Target ASIN: <span className="font-mono font-bold text-[#E6CA65]">{targetAsin}</span> • Marketplace: <span className="font-semibold text-[#FAF7F2]">Amazon {marketplace}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+          <div className="flex items-center gap-2.5 self-end sm:self-auto">
             {/* View Switcher Tabs */}
-            <div className="flex bg-slate-800 p-1 rounded-lg border border-slate-700">
+            <div className="flex bg-[#2E2218] p-1 rounded-xl border border-[#4A3C2F]">
               <button
                 type="button"
                 onClick={() => setActiveView('executive')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   activeView === 'executive'
-                    ? 'bg-amber-500 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#D4AF37] to-[#B3872F] text-[#140E09] shadow-xs'
+                    : 'text-[#D5C6AA] hover:text-white'
                 }`}
               >
                 Executive View
@@ -294,10 +293,10 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
               <button
                 type="button"
                 onClick={() => setActiveView('markdown')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   activeView === 'markdown'
-                    ? 'bg-amber-500 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#D4AF37] to-[#B3872F] text-[#140E09] shadow-xs'
+                    : 'text-[#D5C6AA] hover:text-white'
                 }`}
               >
                 Markdown / Raw
@@ -306,7 +305,7 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
 
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+              className="p-2 text-[#D5C6AA] hover:text-white rounded-xl hover:bg-[#2E2218] transition-colors cursor-pointer"
               title="Close modal"
             >
               <X className="w-5 h-5" />
@@ -315,178 +314,178 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
         </div>
 
         {/* Modal Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100/70">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F2EDE4]">
           {activeView === 'executive' ? (
             /* High-Fidelity Executive Preview */
-            <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden max-w-3xl mx-auto">
+            <div className="bg-[#FFFFFF] rounded-2xl shadow-sm border border-[#E0D4BD] overflow-hidden max-w-3xl mx-auto">
               {/* Cover Banner */}
-              <div className="bg-slate-900 text-white p-6 sm:p-7 border-b-4 border-amber-500">
+              <div className="bg-[#1C1510] text-[#FAF7F2] p-6 sm:p-8 border-b-4 border-[#C59A3F]">
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 block mb-1">
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-[#E6CA65] block mb-1">
                       Professional Diagnostic Deliverable
                     </span>
-                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#FAF7F2] font-serif">
                       AMAZON FBA BUSINESS ANALYSIS AUDIT REPORT
                     </h1>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                    <p className="text-xs sm:text-sm text-[#D5C6AA] mt-1">
                       Strategic Diagnostic, Root-Cause Analysis & Phased Action Plan
                     </p>
                   </div>
-                  <span className="shrink-0 px-2.5 py-1 text-[10px] font-bold bg-red-600/90 text-white rounded uppercase tracking-wider">
+                  <span className="shrink-0 px-2.5 py-1 text-[10px] font-black bg-[#991B1B] text-white rounded-md uppercase tracking-wider">
                     Confidential
                   </span>
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#382B1E] text-xs">
                   <div>
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Target ASIN</span>
-                    <span className="font-mono font-bold text-amber-300 text-sm">{targetAsin}</span>
+                    <span className="block text-[10px] font-bold text-[#D5C6AA] uppercase">Target ASIN</span>
+                    <span className="font-mono font-bold text-[#E6CA65] text-sm">{targetAsin}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Marketplace</span>
-                    <span className="font-bold text-slate-100">Amazon {marketplace}</span>
+                    <span className="block text-[10px] font-bold text-[#D5C6AA] uppercase">Marketplace</span>
+                    <span className="font-bold text-[#FAF7F2]">Amazon {marketplace}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Category</span>
-                    <span className="font-semibold text-slate-200">{category}</span>
+                    <span className="block text-[10px] font-bold text-[#D5C6AA] uppercase">Category</span>
+                    <span className="font-semibold text-[#FAF7F2]">{category}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-semibold text-slate-400 uppercase">Audit Date</span>
-                    <span className="font-semibold text-slate-200">{currentDate}</span>
+                    <span className="block text-[10px] font-bold text-[#D5C6AA] uppercase">Audit Date</span>
+                    <span className="font-semibold text-[#FAF7F2]">{currentDate}</span>
                   </div>
                 </div>
               </div>
 
               <div className="p-5 sm:p-7 space-y-6">
                 {/* Executive Summary Card */}
-                <div className="bg-slate-50 border border-slate-200 border-l-4 border-l-blue-600 rounded-lg p-4 sm:p-5">
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
+                <div className="bg-[#FAF8F4] border border-[#E0D4BD] border-l-4 border-l-[#C59A3F] rounded-xl p-5">
+                  <h3 className="text-sm font-bold text-[#1C1510] flex items-center gap-2 mb-2">
+                    <Sparkles className="w-4 h-4 text-[#8C6221]" />
                     Executive Diagnostic Summary
                   </h3>
-                  <div className="bg-white border border-slate-200 rounded-md p-3 text-xs text-slate-800 italic mb-4">
-                    <span className="font-bold text-slate-900 not-italic">Customer Problem Statement: </span>
+                  <div className="bg-white border border-[#E0D4BD] rounded-lg p-3.5 text-xs text-[#2A2016] italic mb-4 font-medium">
+                    <span className="font-bold text-[#1C1510] not-italic">Customer Problem Statement: </span>
                     "{problemStatement}"
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="bg-white border border-slate-200 rounded-lg p-3 text-center">
-                      <div className="text-xl font-extrabold text-blue-600">{activeCauses.length}</div>
-                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Identified Root Causes</div>
+                    <div className="bg-white border border-[#E0D4BD] rounded-xl p-3.5 text-center">
+                      <div className="text-2xl font-black text-[#8C6221] font-mono">{activeCauses.length}</div>
+                      <div className="text-[10px] font-bold text-[#6B5A4B] uppercase tracking-wider mt-0.5">Identified Root Causes</div>
                     </div>
-                    <div className="bg-white border border-slate-200 rounded-lg p-3 text-center">
-                      <div className="text-xl font-extrabold text-amber-600">{activeMissingMetrics.length}</div>
-                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Missing Seller Reports</div>
+                    <div className="bg-white border border-[#E0D4BD] rounded-xl p-3.5 text-center">
+                      <div className="text-2xl font-black text-[#8C6221] font-mono">{activeMissingMetrics.length}</div>
+                      <div className="text-[10px] font-bold text-[#6B5A4B] uppercase tracking-wider mt-0.5">Missing Seller Reports</div>
                     </div>
-                    <div className="bg-white border border-slate-200 rounded-lg p-3 text-center">
-                      <div className="text-xl font-extrabold text-emerald-600">{activeRecommendations.length}</div>
-                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action Plan Phases</div>
+                    <div className="bg-white border border-[#E0D4BD] rounded-xl p-3.5 text-center">
+                      <div className="text-2xl font-black text-[#8C6221] font-mono">{activeRecommendations.length}</div>
+                      <div className="text-[10px] font-bold text-[#6B5A4B] uppercase tracking-wider mt-0.5">Action Plan Phases</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Pillar 1 */}
                 <div className="space-y-3">
-                  <div className="border-b border-slate-200 pb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+                  <div className="border-b border-[#EBE1CD] pb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[#1C1510] uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#1C1510] text-[#E6CA65] text-[10px] flex items-center justify-center font-bold">1</span>
                       Pillar 1: Possible Causes (Root-Cause Diagnostics)
                     </h3>
-                    <span className="text-[11px] font-semibold text-slate-500">{activeCauses.length} Findings</span>
+                    <span className="text-[11px] font-bold text-[#7A5318]">{activeCauses.length} Findings</span>
                   </div>
 
                   {activeCauses.length > 0 ? (
                     activeCauses.map((c, i) => (
-                      <div key={c.id || i} className="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-300 transition-colors space-y-2">
+                      <div key={c.id || i} className="bg-[#FAF8F4] border border-[#E0D4BD] rounded-xl p-4 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                            <span className="text-slate-400 font-mono">#{i + 1}</span>
+                          <h4 className="text-xs font-bold text-[#1C1510] flex items-center gap-2">
+                            <span className="text-[#8A7A6B] font-mono">#{i + 1}</span>
                             {c.title}
                           </h4>
                           <div className="flex items-center gap-1.5">
                             <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-                              c.type === 'FACT' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+                              c.type === 'FACT' ? 'bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0]' : 'bg-[#FAF7F2] text-[#4A3C2F] border border-[#E0D4BD]'
                             }`}>
                               {c.type === 'FACT' ? 'VERIFIED FACT' : 'HYPOTHESIS / ASSUMPTION'}
                             </span>
                             <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-                              c.impactLevel === 'CRITICAL' ? 'bg-red-100 text-red-800' : c.impactLevel === 'HIGH' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+                              c.impactLevel === 'CRITICAL' ? 'bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]' : c.impactLevel === 'HIGH' ? 'bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0]' : 'bg-[#FAF7F2] text-[#4A3C2F] border border-[#E0D4BD]'
                             }`}>
                               {c.impactLevel} IMPACT
                             </span>
                           </div>
                         </div>
 
-                        <span className="inline-block px-2 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-600 rounded">
+                        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0] rounded">
                           {c.category || 'General Operations'}
                         </span>
 
-                        <p className="text-xs text-slate-700 leading-relaxed">
+                        <p className="text-xs text-[#2A2016] leading-relaxed">
                           <strong>Finding:</strong> {c.description}
                         </p>
-                        <p className="text-xs text-slate-500 leading-relaxed">
+                        <p className="text-xs text-[#6B5A4B] leading-relaxed">
                           <strong>Underlying Rationale:</strong> {c.sourceOrRationale}
                         </p>
 
                         {c.actionableStep && (
-                          <div className="bg-blue-50/70 border-l-2 border-blue-500 p-2.5 rounded-r text-xs text-blue-900">
+                          <div className="bg-[#FAF4EB] border-l-2 border-[#C59A3F] p-3 rounded-r text-xs text-[#3D2B13]">
                             <strong>Actionable Verification:</strong> {c.actionableStep}
                           </div>
                         )}
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-slate-400 italic">No diagnostic causes recorded.</p>
+                    <p className="text-xs text-[#8A7A6B] italic">No diagnostic causes recorded.</p>
                   )}
                 </div>
 
                 {/* Pillar 2 */}
                 <div className="space-y-3">
-                  <div className="border-b border-slate-200 pb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-bold">2</span>
+                  <div className="border-b border-[#EBE1CD] pb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[#1C1510] uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#1C1510] text-[#E6CA65] text-[10px] flex items-center justify-center font-bold">2</span>
                       Pillar 2: What Information Is Missing (Seller Central Reports)
                     </h3>
-                    <span className="text-[11px] font-semibold text-slate-500">{activeMissingMetrics.length} Reports</span>
+                    <span className="text-[11px] font-bold text-[#7A5318]">{activeMissingMetrics.length} Reports</span>
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                  <div className="overflow-x-auto border border-[#E0D4BD] rounded-xl">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-900 text-white">
-                          <th className="p-2.5 font-bold uppercase text-[10px]">Metric / Report</th>
-                          <th className="p-2.5 font-bold uppercase text-[10px]">Priority</th>
-                          <th className="p-2.5 font-bold uppercase text-[10px]">Seller Central Path</th>
-                          <th className="p-2.5 font-bold uppercase text-[10px]">Diagnostic Value</th>
-                          <th className="p-2.5 font-bold uppercase text-[10px]">Status</th>
+                        <tr className="bg-[#1C1510] text-[#D5C6AA]">
+                          <th className="p-3 font-bold uppercase text-[10px]">Metric / Report</th>
+                          <th className="p-3 font-bold uppercase text-[10px]">Priority</th>
+                          <th className="p-3 font-bold uppercase text-[10px]">Seller Central Path</th>
+                          <th className="p-3 font-bold uppercase text-[10px]">Diagnostic Value</th>
+                          <th className="p-3 font-bold uppercase text-[10px]">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200">
+                      <tbody className="divide-y divide-[#EBE1CD] bg-white">
                         {activeMissingMetrics.map((m) => (
-                          <tr key={m.id} className="hover:bg-slate-50">
-                            <td className="p-2.5 font-semibold text-slate-900">{m.metricName}</td>
-                            <td className="p-2.5">
-                              <span className={`px-1.5 py-0.5 text-[9px] font-bold rounded ${
-                                m.priority === 'CRITICAL' ? 'bg-red-100 text-red-800' : m.priority === 'HIGH' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+                          <tr key={m.id} className="hover:bg-[#FAF8F4]">
+                            <td className="p-3 font-bold text-[#1C1510]">{m.metricName}</td>
+                            <td className="p-3">
+                              <span className={`px-2 py-0.5 text-[9px] font-bold rounded ${
+                                m.priority === 'CRITICAL' ? 'bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]' : m.priority === 'HIGH' ? 'bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0]' : 'bg-[#FAF7F2] text-[#4A3C2F] border border-[#E0D4BD]'
                               }`}>
                                 {m.priority}
                               </span>
                             </td>
-                            <td className="p-2.5">
-                              <code className="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">
+                            <td className="p-3">
+                              <code className="text-[10px] font-mono bg-[#FAF8F4] border border-[#E0D4BD] px-1.5 py-0.5 rounded text-[#1C1510]">
                                 {m.sellerCentralLocation}
                               </code>
                             </td>
-                            <td className="p-2.5 text-slate-600">{m.whyItMatters}</td>
-                            <td className="p-2.5">
+                            <td className="p-3 text-[#4A3C2F]">{m.whyItMatters}</td>
+                            <td className="p-3">
                               {m.userValue && m.userValue.trim() ? (
-                                <span className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-100 text-emerald-800 rounded">
+                                <span className="px-2 py-0.5 text-[9px] font-bold bg-[#FAF4EB] text-[#7A5318] border border-[#DFCBB0] rounded">
                                   Provided: {m.userValue}
                                 </span>
                               ) : (
-                                <span className="px-1.5 py-0.5 text-[9px] font-semibold bg-slate-100 text-slate-500 rounded">
+                                <span className="px-2 py-0.5 text-[9px] font-semibold bg-[#FAF7F2] text-[#8A7A6B] border border-[#E0D4BD] rounded">
                                   Unconfirmed
                                 </span>
                               )}
@@ -500,40 +499,40 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
 
                 {/* Pillar 3 */}
                 <div className="space-y-3">
-                  <div className="border-b border-slate-200 pb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-bold">3</span>
+                  <div className="border-b border-[#EBE1CD] pb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[#1C1510] uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#1C1510] text-[#E6CA65] text-[10px] flex items-center justify-center font-bold">3</span>
                       Pillar 3: Practical Recommendations (Phased Action Plan)
                     </h3>
-                    <span className="text-[11px] font-semibold text-slate-500">{activeRecommendations.length} Action Phases</span>
+                    <span className="text-[11px] font-bold text-[#7A5318]">{activeRecommendations.length} Action Phases</span>
                   </div>
 
                   {activeRecommendations.map((r, i) => (
-                    <div key={r.id || i} className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+                    <div key={r.id || i} className="bg-[#FAF8F4] border border-[#E0D4BD] rounded-xl p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-blue-600 tracking-wider">Phase {i + 1}</span>
-                          <h4 className="text-xs sm:text-sm font-bold text-slate-900">{r.title}</h4>
+                          <span className="text-[10px] font-bold uppercase text-[#8C6221] tracking-wider">Phase {i + 1}</span>
+                          <h4 className="text-xs sm:text-sm font-bold text-[#1C1510]">{r.title}</h4>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-800 rounded border border-blue-200">
+                          <span className="px-2.5 py-0.5 text-[10px] font-bold bg-[#FAF4EB] text-[#7A5318] rounded border border-[#DFCBB0]">
                             {r.timeframe}
                           </span>
-                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-700 rounded">
+                          <span className="px-2.5 py-0.5 text-[10px] font-semibold bg-[#FAF7F2] text-[#4A3C2F] rounded border border-[#E0D4BD]">
                             Effort: {r.effort}
                           </span>
-                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-800 rounded border border-emerald-200">
+                          <span className="px-2.5 py-0.5 text-[10px] font-bold bg-[#FAF4EB] text-[#7A5318] rounded border border-[#DFCBB0]">
                             {r.complianceLevel}
                           </span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-700">{r.summary}</p>
+                      <p className="text-xs text-[#2A2016]">{r.summary}</p>
 
                       {r.sopSteps && r.sopSteps.length > 0 && (
-                        <div className="bg-slate-50 border border-slate-200 rounded-md p-3">
-                          <span className="text-[10px] font-bold uppercase text-slate-600 block mb-1.5">Standard Operating Procedure (SOP):</span>
-                          <ol className="list-decimal list-inside space-y-1 text-xs text-slate-700">
+                        <div className="bg-white border border-[#E0D4BD] rounded-lg p-3.5">
+                          <span className="text-[10px] font-bold uppercase text-[#7A5318] block mb-1.5">Standard Operating Procedure (SOP):</span>
+                          <ol className="list-decimal list-inside space-y-1 text-xs text-[#2A2016]">
                             {r.sopSteps.map((s, idx) => (
                               <li key={idx} className="leading-relaxed">{s}</li>
                             ))}
@@ -541,7 +540,7 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
                         </div>
                       )}
 
-                      <div className="bg-emerald-50/70 border-l-2 border-emerald-500 p-2.5 rounded-r text-xs text-emerald-900">
+                      <div className="bg-[#FAF4EB] border-l-2 border-[#C59A3F] p-3 rounded-r text-xs text-[#3D2B13]">
                         <strong>Expected Strategic Impact:</strong> {r.expectedImpact}
                       </div>
                     </div>
@@ -550,39 +549,39 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
 
                 {/* Pillar 4 */}
                 <div className="space-y-3">
-                  <div className="border-b border-slate-200 pb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-bold">4</span>
+                  <div className="border-b border-[#EBE1CD] pb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[#1C1510] uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#1C1510] text-[#E6CA65] text-[10px] flex items-center justify-center font-bold">4</span>
                       Pillar 4: Risks & Things to Verify (TOS & Financial Safeguards)
                     </h3>
-                    <span className="text-[11px] font-semibold text-slate-500">{activeRisks.length} Risk Safeguards</span>
+                    <span className="text-[11px] font-bold text-[#7A5318]">{activeRisks.length} Risk Safeguards</span>
                   </div>
 
                   {activeRisks.map((rk, i) => (
-                    <div key={rk.id || i} className="bg-red-50/30 border border-red-200 border-l-4 border-l-red-600 rounded-lg p-4 space-y-2">
+                    <div key={rk.id || i} className="bg-[#FEF2F2]/60 border border-[#FCA5A5] border-l-4 border-l-[#DC2626] rounded-xl p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-xs sm:text-sm font-bold text-red-950 flex items-center gap-2">
-                          <AlertTriangle className="w-4 h-4 text-red-600" />
+                        <h4 className="text-xs sm:text-sm font-bold text-[#991B1B] flex items-center gap-2">
+                          <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
                           {rk.title}
                         </h4>
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded uppercase">
+                        <span className="px-2 py-0.5 text-[10px] font-black bg-[#DC2626] text-white rounded uppercase">
                           {rk.severity}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-[#6B5A4B]">
                         <strong>Amazon Policy Reference:</strong> {rk.amazonPolicyReference}
                       </p>
 
-                      <p className="text-xs text-slate-800">
+                      <p className="text-xs text-[#2A2016]">
                         <strong>Danger Explanation:</strong> {rk.dangerExplanation}
                       </p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-                        <div className="bg-white border border-slate-200 rounded p-2.5 text-slate-700">
+                        <div className="bg-white border border-[#E0D4BD] rounded-lg p-3 text-[#2A2016]">
                           <strong>How to Verify:</strong> {rk.howToVerify}
                         </div>
-                        <div className="bg-emerald-50 border border-emerald-200 rounded p-2.5 text-emerald-900">
+                        <div className="bg-[#FAF4EB] border border-[#DFCBB0] rounded-lg p-3 text-[#3D2B13]">
                           <strong>Safe Compliant Alternative:</strong> {rk.safeAlternative}
                         </div>
                       </div>
@@ -591,11 +590,11 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
                 </div>
 
                 {/* Summary Directives Banner */}
-                <div className="bg-slate-900 text-white rounded-xl p-5 border-l-4 border-l-amber-500">
-                  <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-400 mb-2.5">
+                <div className="bg-[#1C1510] text-[#FAF7F2] rounded-2xl p-6 border-l-4 border-l-[#C59A3F]">
+                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-wide text-[#E6CA65] mb-3">
                     Summary Directives & Compliance Mandates
                   </h3>
-                  <ol className="list-decimal list-inside space-y-2 text-xs text-slate-200 leading-relaxed">
+                  <ol className="list-decimal list-inside space-y-2 text-xs text-[#D5C6AA] leading-relaxed">
                     <li><strong className="text-white">Strict Zero-Tolerance Policy:</strong> Never offer incentives, refunds, gift cards, or conditional "review gating" language in package inserts or buyer messages (Amazon Section 3 BSA).</li>
                     <li><strong className="text-white">Social Proof & Vine Program:</strong> If brand-registered and review count is under 30, enroll up to 30 units in Amazon Vine via Advertising &gt; Vine.</li>
                     <li><strong className="text-white">Automated TOS-Compliant Review Requests:</strong> Trigger the native Amazon "Request a Review" API 5–7 days post-delivery via authorized SP-API tools or Seller Central.</li>
@@ -607,21 +606,21 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
             </div>
           ) : (
             /* Markdown Raw View */
-            <pre className="text-xs font-mono bg-slate-900 text-slate-200 p-5 rounded-xl border border-slate-800 overflow-x-auto whitespace-pre-wrap leading-relaxed max-w-3xl mx-auto shadow-inner">
+            <pre className="text-xs font-mono bg-[#1C1510] text-[#FAF7F2] p-6 rounded-2xl border border-[#382B1E] overflow-x-auto whitespace-pre-wrap leading-relaxed max-w-3xl mx-auto shadow-inner">
               {formattedReport}
             </pre>
           )}
         </div>
 
         {/* Modal Action Bar / Footer */}
-        <div className="p-4 sm:p-5 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shadow-md">
+        <div className="p-4 sm:p-5 border-t border-[#D5C7AF] bg-white flex flex-wrap items-center justify-between gap-3 shadow-md">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 hidden sm:inline">
+            <span className="text-xs text-[#6B5A4B] font-semibold hidden sm:inline">
               A4 consulting format • 100% Policy Compliant
             </span>
             {pdfProgressText && (
-              <span className="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-1 rounded border border-amber-200 flex items-center gap-1.5 animate-pulse">
-                <Loader2 className="w-3 h-3 animate-spin" />
+              <span className="text-xs font-bold text-[#7A5318] bg-[#FAF4EB] px-2.5 py-1 rounded-lg border border-[#DFCBB0] flex items-center gap-1.5 animate-pulse">
+                <Loader2 className="w-3 h-3 animate-spin text-[#8C6221]" />
                 {pdfProgressText}
               </span>
             )}
@@ -630,25 +629,25 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
               onClick={handlePrint}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-[#3D2B13] bg-[#FAF7F2] hover:bg-[#EBE1CD] border border-[#D5C7AF] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               title="Print directly or save as vector PDF using system dialog"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5 text-[#8C6221]" />
               Print / Save PDF (A4)
             </button>
             <button
               onClick={handleDownloadMarkdown}
-              className="px-3 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-[#3D2B13] bg-white hover:bg-[#FAF7F2] border border-[#D5C7AF] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               title="Download raw Markdown report file"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-[#8C6221]" />
               Download .md
             </button>
             <button
               onClick={handleCopyMarkdown}
-              className="px-3 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-[#3D2B13] bg-white hover:bg-[#FAF7F2] border border-[#D5C7AF] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#8C6221]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6221]" />}
               {copied ? 'Copied!' : 'Copy Text'}
             </button>
 
@@ -656,17 +655,17 @@ SUMMARY DIRECTIVE & COMPLIANCE MANDATE:
             <button
               onClick={handleDownloadPDF}
               disabled={isGeneratingPDF}
-              className="px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 active:bg-amber-500 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-5 py-2.5 text-xs font-black text-[#140E09] bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border border-[#E6CA65]/30"
               title="Download professional consulting PDF"
             >
               {isGeneratingPDF ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#140E09]" />
                   Generating PDF...
                 </>
               ) : (
                 <>
-                  <Download className="w-4 h-4 text-slate-950" />
+                  <Download className="w-4 h-4 text-[#140E09]" />
                   Download Professional Audit Report (PDF)
                 </>
               )}

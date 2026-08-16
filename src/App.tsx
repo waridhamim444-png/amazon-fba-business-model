@@ -40,7 +40,7 @@ import {
   clearStoredAuth,
   getStoredUser,
 } from './utils/api';
-import { CheckCircle2, AlertCircle, X, Sparkles, Lock, ArrowRight } from 'lucide-react';
+import { CheckCircle2, AlertCircle, X, Sparkles, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function App() {
   // Auth state
@@ -309,23 +309,23 @@ export default function App() {
   const isCurrentAuditPaid = Boolean(activeAudit?.isPaid);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-amber-100 selection:text-amber-900 relative">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1C1510] flex flex-col font-sans selection:bg-[#E6CA65]/30 selection:text-[#1C1510] relative">
       {/* Toast Notification Banner */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="flex items-center gap-2 text-xs">
+        <div className="fixed bottom-5 right-5 z-50 max-w-md bg-[#1C1510] text-[#FAF7F2] px-5 py-3.5 rounded-2xl shadow-2xl border border-[#C59A3F]/50 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center gap-2.5 text-xs font-medium">
             {toast.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#E6CA65] shrink-0" />
             ) : toast.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[#F87171] shrink-0" />
             ) : (
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#D4AF37] shrink-0" />
             )}
-            <span>{toast.message}</span>
+            <span className="text-[#FAF7F2]">{toast.message}</span>
           </div>
           <button
             onClick={() => setToast(null)}
-            className="text-slate-400 hover:text-white p-1 rounded transition-colors"
+            className="text-[#D5C6AA] hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -373,19 +373,26 @@ export default function App() {
           ) : (
             <div className="space-y-6">
               {/* Guest Welcome & Sign In Callout */}
-              <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div>
-                  <span className="bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 inline-block">
-                    Amazon FBA Client Platform
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <div className="bg-[#1C1510] rounded-3xl p-7 sm:p-9 text-[#FAF7F2] border border-[#382B1E] shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-96 h-96 bg-[#C59A3F]/5 rounded-full blur-3xl pointer-events-none" />
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="bg-gradient-to-r from-[#D4AF37] to-[#B3872F] text-[#140E09] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block shadow-xs border border-[#E6CA65]/30">
+                      Amazon FBA Client Platform
+                    </span>
+                    <span className="text-xs text-[#D5C6AA] font-mono flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#E6CA65]" />
+                      Strict Anti-Hallucination
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#FAF7F2] font-serif">
                     Sign In to Access Your FBA Audit Workspace
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+                  <p className="text-xs sm:text-sm text-[#D5C6AA] mt-1.5 max-w-2xl leading-relaxed">
                     Create private Amazon ASIN audits, view Free Summaries, unlock certified Full Audit Reports for 299৳, and export high-fidelity consulting PDFs.
                   </p>
                 </div>
-                <div className="flex items-center gap-3 w-full md:w-auto">
+                <div className="flex items-center gap-3 w-full md:w-auto relative z-10">
                   <button
                     id="btn-guest-login"
                     type="button"
@@ -393,7 +400,7 @@ export default function App() {
                       setAuthMode('login');
                       setIsAuthOpen(true);
                     }}
-                    className="flex-1 md:flex-initial px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                    className="flex-1 md:flex-initial px-5 py-2.5 bg-[#FAF7F2] hover:bg-white text-[#1C1510] text-xs font-bold rounded-xl shadow-md transition cursor-pointer border border-[#E0D4BD]"
                   >
                     Client Sign In
                   </button>
@@ -404,7 +411,7 @@ export default function App() {
                       setAuthMode('signup');
                       setIsAuthOpen(true);
                     }}
-                    className="flex-1 md:flex-initial px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                    className="flex-1 md:flex-initial px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] text-xs font-black rounded-xl shadow-md transition cursor-pointer border border-[#E6CA65]/30"
                   >
                     Create Account
                   </button>
@@ -447,10 +454,12 @@ export default function App() {
               onNewAudit={handleResetCase}
             />
           ) : (
-            <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-8 space-y-3">
-              <Sparkles className="w-8 h-8 text-amber-500 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900">No Active Audit Selected</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+            <div className="text-center py-14 bg-white rounded-3xl border border-[#E0D4BD] p-8 space-y-4 shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-[#FAF4EB] border border-[#DFCBB0] flex items-center justify-center mx-auto text-[#8C6221]">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-[#1C1510]">No Active Audit Selected</h3>
+              <p className="text-xs text-[#6B5A4B] max-w-md mx-auto leading-relaxed">
                 Please enter a target ASIN and problem statement to generate a fresh Free Summary.
               </p>
               <button
@@ -459,7 +468,7 @@ export default function App() {
                   setActiveTab('dashboard');
                   setDashboardSubTab('new-audit');
                 }}
-                className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl cursor-pointer"
+                className="px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] text-[#140E09] text-xs font-black rounded-xl cursor-pointer shadow-xs border border-[#E6CA65]/30"
               >
                 Start New Audit
               </button>
@@ -472,16 +481,16 @@ export default function App() {
           <div className="space-y-6">
             {/* If the current audit is unpaid, display prominent unlock header */}
             {!isCurrentAuditPaid && (
-              <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-amber-200/70 rounded-xl text-amber-900 shrink-0">
+              <div className="bg-[#FAF4EB] border-2 border-[#C59A3F]/50 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+                <div className="flex items-center gap-3.5">
+                  <div className="p-3 bg-[#241A13] text-[#E6CA65] border border-[#C59A3F]/40 rounded-xl shrink-0">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-amber-950">
+                    <h3 className="text-sm font-black text-[#1C1510]">
                       FULL AUDIT REPORT — 299৳ (Payment Required for Complete Unlock)
                     </h3>
-                    <p className="text-xs text-amber-800 mt-0.5">
+                    <p className="text-xs text-[#6B5A4B] mt-0.5 leading-relaxed">
                       You are previewing the diagnostic structure. Complete the 299৳ payment to unlock all detailed SOP action steps and official certified PDF download.
                     </p>
                   </div>
@@ -491,7 +500,7 @@ export default function App() {
                   type="button"
                   id="btn-pillar-unlock-299"
                   onClick={() => handleTriggerUnlock(activeAudit || undefined)}
-                  className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] text-xs font-black rounded-xl shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer border border-[#E6CA65]/30"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Unlock Full Report (299৳)</span>
@@ -568,12 +577,16 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <div>
-            <span>Amazon FBA Business Analysis Assistant • Enterprise Client Platform</span>
+      <footer className="border-t border-[#E0D4BD] bg-[#FFFFFF] py-5 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B5A4B]">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full bg-[#C59A3F] text-[#140E09] flex items-center justify-center text-[10px] font-black">
+              ★
+            </div>
+            <span className="font-semibold text-[#1C1510]">Amazon FBA Business Analysis Assistant</span>
+            <span>• Enterprise Client Platform</span>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3 text-[11px] font-medium text-[#8A7A6B]">
             <span>Marketplace: Amazon.com (USA)</span>
             <span>•</span>
             <span>TOS Compliance: Section 3 BSA & Customer Reviews Policy</span>

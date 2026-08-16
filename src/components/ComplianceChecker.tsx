@@ -56,29 +56,30 @@ export const ComplianceChecker: React.FC = () => {
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs space-y-6">
+    <div className="bg-[#FFFFFF] border border-[#E0D4BD] rounded-2xl p-6 sm:p-7 shadow-sm space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#EBE1CD]">
         <div>
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-rose-600" />
-            <h3 className="text-base font-bold text-slate-900">
+          <div className="flex items-center gap-2 mb-1">
+            <ShieldAlert className="w-5 h-5 text-[#991B1B]" />
+            <h3 className="text-base sm:text-lg font-bold text-[#1C1510]">
               Amazon Review TOS Compliance & Insert Card Auditor
             </h3>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#6B5A4B]">
             Audit your packaging insert cards, warranty flyers, and buyer messaging against Amazon's Anti-Manipulation Customer Review Policies.
           </p>
         </div>
-        <span className="self-start sm:self-auto px-2.5 py-1 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 rounded-md">
+        <span className="self-start sm:self-auto px-3 py-1 text-xs font-bold bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5] rounded-lg">
           Zero-Tolerance Policy Engine
         </span>
       </div>
 
       {/* Preset Test Scenarios */}
       <div>
-        <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-          Test Common Scenarios:
+        <div className="text-xs font-bold text-[#2A2016] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <span className="w-1.5 h-3 bg-[#C59A3F] rounded-xs" />
+          <span>Test Common Benchmark Scenarios:</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {presets.map((preset, idx) => (
@@ -89,7 +90,7 @@ export const ComplianceChecker: React.FC = () => {
                 setIntentType(preset.type);
                 setAuditResult(null);
               }}
-              className="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg transition-colors text-left"
+              className="px-3 py-1.5 text-xs font-semibold bg-[#FAF7F2] hover:bg-[#EBE1CD] text-[#3D2B13] border border-[#D5C7AF] rounded-lg transition-colors text-left cursor-pointer"
             >
               {preset.label}
             </button>
@@ -99,12 +100,12 @@ export const ComplianceChecker: React.FC = () => {
 
       {/* Input Area */}
       <div className="space-y-3">
-        <div className="flex justify-between items-center text-xs font-medium text-slate-700">
+        <div className="flex justify-between items-center text-xs font-bold text-[#2A2016]">
           <label htmlFor="compliance-input">Text Draft to Audit:</label>
           <select
             value={intentType}
             onChange={(e) => setIntentType(e.target.value)}
-            className="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white"
+            className="text-xs border border-[#D5C7AF] rounded-lg px-2.5 py-1 bg-[#FAF8F4] text-[#1C1510] font-semibold outline-none focus:ring-1 focus:ring-[#C59A3F]"
           >
             <option value="Packaging Insert Card">Packaging Insert Card</option>
             <option value="Product User Manual">Product User Manual</option>
@@ -119,24 +120,24 @@ export const ComplianceChecker: React.FC = () => {
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Paste your insert card copy or buyer message here..."
-          className="w-full text-xs sm:text-sm p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-hidden font-sans"
+          className="w-full text-xs sm:text-sm p-3.5 border border-[#D5C7AF] bg-[#FAF8F4] rounded-xl focus:ring-2 focus:ring-[#C59A3F] outline-none text-[#1C1510] font-sans"
         />
 
         <div className="flex justify-end">
           <button
             onClick={handleRunCheck}
             disabled={isChecking || !inputText.trim()}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B3872F] hover:from-[#E0BE4D] hover:to-[#C59A3F] text-[#140E09] rounded-xl text-xs font-black flex items-center gap-2 shadow-xs transition-colors cursor-pointer disabled:opacity-50 border border-[#E6CA65]/30"
           >
             {isChecking ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Auditing Against Amazon TOS...
+                <Loader2 className="w-4 h-4 animate-spin text-[#140E09]" />
+                <span>Auditing Against Amazon TOS...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                Audit Compliance & Generate Safe Rewrite
+                <Sparkles className="w-4 h-4 text-[#140E09]" />
+                <span>Audit Compliance & Generate Safe Rewrite</span>
               </>
             )}
           </button>
@@ -145,30 +146,30 @@ export const ComplianceChecker: React.FC = () => {
 
       {/* Result Display */}
       {auditResult && (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+        <div className="bg-[#FAF8F4] border border-[#E0D4BD] rounded-xl p-5 space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-[#EBE1CD]">
+            <span className="text-xs font-bold text-[#1C1510] uppercase tracking-wider">
               Amazon Policy Audit Report
             </span>
-            <span className="text-xs text-slate-500 font-mono">
+            <span className="text-xs text-[#7A5318] font-mono font-semibold">
               Evaluated under Amazon Customer Reviews Policies
             </span>
           </div>
 
-          <div className="prose prose-sm max-w-none text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+          <div className="text-xs sm:text-sm text-[#3D2B13] whitespace-pre-line leading-relaxed font-medium">
             {auditResult}
           </div>
         </div>
       )}
 
       {/* Static Policy Cheat Sheet */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs">
-        <div className="bg-rose-50/50 border border-rose-200 rounded-xl p-3.5">
-          <div className="flex items-center gap-1.5 font-bold text-rose-900 mb-1.5">
-            <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            STRICTLY PROHIBITED
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5 border-t border-[#EBE1CD] text-xs">
+        <div className="bg-[#FEF2F2]/60 border border-[#FCA5A5] rounded-xl p-4">
+          <div className="flex items-center gap-1.5 font-bold text-[#991B1B] mb-2">
+            <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />
+            <span>STRICTLY PROHIBITED</span>
           </div>
-          <ul className="text-rose-900/80 space-y-1 list-disc list-inside">
+          <ul className="text-[#7F1D1D] space-y-1.5 list-disc list-inside">
             <li>Asking for 5-star reviews or positive feedback</li>
             <li>Offering gift cards, refunds, or cashback</li>
             <li>Diverting unhappy customers away from Amazon</li>
@@ -176,12 +177,12 @@ export const ComplianceChecker: React.FC = () => {
           </ul>
         </div>
 
-        <div className="bg-emerald-50/50 border border-emerald-200 rounded-xl p-3.5">
-          <div className="flex items-center gap-1.5 font-bold text-emerald-900 mb-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            100% PERMITTED & SAFE
+        <div className="bg-[#FAF4EB] border border-[#DFCBB0] rounded-xl p-4">
+          <div className="flex items-center gap-1.5 font-bold text-[#4B3410] mb-2">
+            <CheckCircle2 className="w-4 h-4 text-[#8C6221] shrink-0" />
+            <span>100% PERMITTED & SAFE</span>
           </div>
-          <ul className="text-emerald-900/80 space-y-1 list-disc list-inside">
+          <ul className="text-[#3D2B13] space-y-1.5 list-disc list-inside">
             <li>Amazon Vine Program (up to 30 units)</li>
             <li>Official "Request a Review" button</li>
             <li>Product setup manuals & troubleshooting FAQs</li>
@@ -189,12 +190,12 @@ export const ComplianceChecker: React.FC = () => {
           </ul>
         </div>
 
-        <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-3.5">
-          <div className="flex items-center gap-1.5 font-bold text-amber-900 mb-1.5">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-            SUSPENSION RISKS
+        <div className="bg-[#FAF7F2] border border-[#E0D4BD] rounded-xl p-4">
+          <div className="flex items-center gap-1.5 font-bold text-[#1C1510] mb-2">
+            <AlertCircle className="w-4 h-4 text-[#C59A3F] shrink-0" />
+            <span>SUSPENSION RISKS</span>
           </div>
-          <ul className="text-amber-900/80 space-y-1 list-disc list-inside">
+          <ul className="text-[#4A3C2F] space-y-1.5 list-disc list-inside">
             <li>Permanent review scrubbing across catalog</li>
             <li>Permanent ASIN suppression / delisting</li>
             <li>Account deactivation (Section 3 TOS)</li>
