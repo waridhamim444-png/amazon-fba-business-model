@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { CaseOverviewCard } from './components/CaseOverviewCard';
 import { PillarAuditView } from './components/PillarAuditView';
@@ -8,6 +8,10 @@ import { ComplianceChecker } from './components/ComplianceChecker';
 import { AIAdvisorChat } from './components/AIAdvisorChat';
 import { AutomatedDataEntry } from './components/AutomatedDataEntry';
 import { ExportModal } from './components/ExportModal';
+import { AuthModal } from './components/AuthModal';
+import { PaymentModal } from './components/PaymentModal';
+import { ClientDashboard } from './components/ClientDashboard';
+import { FreeAuditSummaryView } from './components/FreeAuditSummaryView';
 import {
   INITIAL_CASE,
   EMPTY_CASE,
@@ -19,10 +23,36 @@ import {
   CasePreset,
   generateCustomDiagnostic,
 } from './data/fbaCaseData';
-import { FBACaseContext, MissingMetricItem, AuditItem, RecommendationStep, RiskVerificationItem } from './types';
-import { CheckCircle2, AlertCircle, X, Sparkles } from 'lucide-react';
+import {
+  FBACaseContext,
+  MissingMetricItem,
+  AuditItem,
+  RecommendationStep,
+  RiskVerificationItem,
+  User,
+  AuditRecord,
+} from './types';
+import {
+  apiGetMe,
+  apiGetAudits,
+  apiCreateAudit,
+  apiGetAuditById,
+  clearStoredAuth,
+  getStoredUser,
+} from './utils/api';
+import { CheckCircle2, AlertCircle, X, Sparkles, Lock, ArrowRight } from 'lucide-react';
 
 export default function App() {
+  // Auth state
+  const [currentUser, setCurrentUser] = useState<User | null>(getStoredUser());
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+
+  // Audits state for logged-in user
+  const [userAudits, setUserAudits] = useState<AuditRecord[]>([]);
+  const [activeAudit, setActiveAudit] = useState<AuditRecord | null>(null);
+
+  // Active case context
   const [caseContext, setCaseContext] = useState<FBACaseContext>(EMPTY_CASE);
   const [possibleCauses, setPossibleCauses] = useState<AuditItem[]>([]);
   const [missingMetrics, setMissingMetrics] = useState<MissingMetricItem[]>(MISSING_METRICS_LIST);
@@ -31,16 +61,48 @@ export default function App() {
 
   const [hasActiveAnalysis, setHasActiveAnalysis] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<string>('audit');
-  const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
-  const [advisorInitialPrompt, setAdvisorInitialPrompt] = useState<string>('');
-  const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
+  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [dashboardSubTab, setDashboardSubTab] = useState<'new-audit' | 'my-audits' | 'free-summaries' | 'paid-reports' | 'profile'>('new-audit');
 
-  const showToast = (message: string, type: 'success' | 'info' = 'info') => {
+  // Modals
+  const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
+  const [isPaymentOpen, setIsPaymentOpen] = useState<boolean>(false);
+  const [auditToPay, setAuditToPay] = useState<AuditRecord | null>(null);
+
+  const [advisorInitialPrompt, setAdvisorInitialPrompt] = useState<string>('');
+  const [toast, setToast] = useState<{ type: 'success' | 'info' | 'error'; message: string } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'info' | 'error' = 'info') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(null);
-    }, 4000);
+    }, 4500);
+  };
+
+  // Check auth session on load
+  useEffect(() => {
+    async function loadUserSession() {
+      try {
+        const user = await apiGetMe();
+        if (user) {
+          setCurrentUser(user);
+          loadAudits();
+        }
+      } catch (err) {
+        console.error('Session load error:', err);
+      }
+    }
+    loadUserSession();
+  }, []);
+
+  // Fetch audits for user
+  const loadAudits = async () => {
+    try {
+      const audits = await apiGetAudits();
+      setUserAudits(audits);
+    } catch (err) {
+      console.error('Failed to load user audits:', err);
+    }
   };
 
   const handleUpdateMissingMetric = (id: string, value: string) => {
@@ -57,9 +119,11 @@ export default function App() {
     setRecommendations([]);
     setRisks([]);
     setHasActiveAnalysis(false);
+    setActiveAudit(null);
     setAdvisorInitialPrompt('');
-    setActiveTab('audit');
-    showToast('Case reset successfully. ASIN, problem statement, and audit findings have been cleared for a fresh case.', 'info');
+    setActiveTab('dashboard');
+    setDashboardSubTab('new-audit');
+    showToast('New case ready. ASIN and problem statement have been completely cleared.', 'info');
   };
 
   // Run Analysis on any Custom Case
@@ -68,44 +132,61 @@ export default function App() {
     setCaseContext(newContext);
 
     try {
-      // Call backend API
-      const res = await fetch('/api/fba/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      let createdAudit: AuditRecord | null = null;
+
+      // If user is logged in, persist audit to server database
+      if (currentUser) {
+        try {
+          createdAudit = await apiCreateAudit(newContext);
+          await loadAudits();
+        } catch (apiErr) {
+          console.warn('API audit save fallback:', apiErr);
+        }
+      }
+
+      // Generate structured diagnostic locally for fast UI update
+      const diagnostic = generateCustomDiagnostic(newContext);
+
+      if (!createdAudit) {
+        // Local temporary audit record
+        const freeSummary = {
+          highLevelCauses: diagnostic.causes.slice(0, 3).map((c) => c.title),
+          keyMissingReports: diagnostic.missingMetrics.slice(0, 3).map((m) => m.metricName),
+          highLevelRecommendations: diagnostic.recommendations.slice(0, 2).map((r) => r.title),
+          majorRisks: diagnostic.risks.slice(0, 2).map((rk) => rk.title),
+          overallStatus: 'Needs Attention' as const,
+          completionScore: 68,
+          executiveTakeaway: `Initial diagnostic for ASIN ${newContext.asin || 'Listing'} indicates ${diagnostic.causes.length} primary operational/conversion bottlenecks. Unlock Full Audit for detailed SOP steps.`,
+        };
+
+        createdAudit = {
+          id: 'aud_local_' + Math.random().toString(36).substring(2, 7),
+          userId: currentUser?.id || 'guest',
           asin: newContext.asin,
           marketplace: newContext.marketplace,
-          problem: newContext.customerProblem,
-          sellerContext: {
-            category: newContext.category,
-          },
-        }),
-      });
-
-      const data = await res.json();
-      // Generate structured 4-pillar data tailored to this case
-      const diagnostic = generateCustomDiagnostic(newContext);
-
-      setPossibleCauses(diagnostic.causes);
-      setMissingMetrics(diagnostic.missingMetrics);
-      setRecommendations(diagnostic.recommendations);
-      setRisks(diagnostic.risks);
-      setHasActiveAnalysis(true);
-
-      if (data && data.notice) {
-        showToast(`4-Pillar FBA Diagnostic generated for ASIN ${newContext.asin || 'Listing'}.`, 'info');
-      } else {
-        showToast(`4-Pillar FBA Diagnostic generated for ASIN ${newContext.asin || 'Listing'}.`, 'success');
+          category: newContext.category || 'General',
+          customerProblem: newContext.customerProblem,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          status: 'completed',
+          isPaid: false,
+          priceBDT: 299,
+          freeSummary,
+        };
       }
-    } catch (err) {
-      // Fallback to structured dynamic generator
-      const diagnostic = generateCustomDiagnostic(newContext);
+
+      setActiveAudit(createdAudit);
       setPossibleCauses(diagnostic.causes);
       setMissingMetrics(diagnostic.missingMetrics);
       setRecommendations(diagnostic.recommendations);
       setRisks(diagnostic.risks);
       setHasActiveAnalysis(true);
-      showToast(`Diagnostic generated for ASIN ${newContext.asin || 'Listing'}.`, 'success');
+
+      // Navigate to Free Summary
+      setActiveTab('free-summary');
+      showToast(`FREE AUDIT SUMMARY generated for ASIN ${newContext.asin || 'Listing'}.`, 'success');
+    } catch (err: any) {
+      showToast('Diagnostic completed with fallback heuristics.', 'info');
     } finally {
       setIsAnalyzing(false);
     }
@@ -136,7 +217,87 @@ export default function App() {
     }
 
     setHasActiveAnalysis(true);
+    setActiveTab('audit');
     showToast(`Loaded preset case: "${preset.name}".`, 'success');
+  };
+
+  const handleSelectAuditFromHistory = async (audit: AuditRecord, viewMode: 'free' | 'full') => {
+    try {
+      let fullRecord = audit;
+      if (audit.isPaid && currentUser) {
+        try {
+          const remote = await apiGetAuditById(audit.id);
+          if (remote) fullRecord = remote;
+        } catch (err) {
+          console.warn('Could not refresh audit from server:', err);
+        }
+      }
+
+      setActiveAudit(fullRecord);
+      setCaseContext({
+        asin: fullRecord.asin,
+        marketplace: fullRecord.marketplace,
+        category: fullRecord.category,
+        customerProblem: fullRecord.customerProblem,
+      });
+
+      const diagnostic = generateCustomDiagnostic({
+        asin: fullRecord.asin,
+        marketplace: fullRecord.marketplace,
+        category: fullRecord.category,
+        customerProblem: fullRecord.customerProblem,
+      });
+
+      setPossibleCauses(fullRecord.fullAudit?.causes || diagnostic.causes);
+      setMissingMetrics(fullRecord.fullAudit?.missingMetrics || diagnostic.missingMetrics);
+      setRecommendations(fullRecord.fullAudit?.recommendations || diagnostic.recommendations);
+      setRisks(fullRecord.fullAudit?.risks || diagnostic.risks);
+      setHasActiveAnalysis(true);
+
+      if (viewMode === 'full' && fullRecord.isPaid) {
+        setActiveTab('audit');
+      } else {
+        setActiveTab('free-summary');
+      }
+    } catch (err) {
+      console.error('Error selecting audit:', err);
+    }
+  };
+
+  const handleTriggerUnlock = (audit?: AuditRecord) => {
+    if (!currentUser) {
+      setAuthMode('signup');
+      setIsAuthOpen(true);
+      showToast('Please sign in or create an account to unlock and save your full audit.', 'info');
+      return;
+    }
+
+    const target = audit || activeAudit;
+    if (target) {
+      setAuditToPay(target);
+      setIsPaymentOpen(true);
+    }
+  };
+
+  const handlePaymentSuccess = (updatedAudit: AuditRecord) => {
+    setActiveAudit(updatedAudit);
+    loadAudits();
+    showToast(`299৳ payment verified! FULL AUDIT REPORT unlocked for ASIN ${updatedAudit.asin || 'Listing'}.`, 'success');
+    setActiveTab('audit');
+  };
+
+  const handleLogout = () => {
+    clearStoredAuth();
+    setCurrentUser(null);
+    setUserAudits([]);
+    setActiveAudit(null);
+    setCaseContext(EMPTY_CASE);
+    setPossibleCauses([]);
+    setRecommendations([]);
+    setRisks([]);
+    setHasActiveAnalysis(false);
+    setActiveTab('dashboard');
+    showToast('You have been signed out.', 'info');
   };
 
   const handleOpenAdvisorWithPrompt = (promptText: string) => {
@@ -145,15 +306,18 @@ export default function App() {
   };
 
   const missingDataCount = missingMetrics.filter((m) => !m.userValue).length;
+  const isCurrentAuditPaid = Boolean(activeAudit?.isPaid);
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-900 flex flex-col font-sans selection:bg-amber-100 selection:text-amber-900 relative">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-amber-100 selection:text-amber-900 relative">
       {/* Toast Notification Banner */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
           <div className="flex items-center gap-2 text-xs">
             {toast.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            ) : toast.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
             ) : (
               <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
             )}
@@ -168,10 +332,18 @@ export default function App() {
         </div>
       )}
 
-      {/* App Header */}
+      {/* App Header with Auth & Navigation */}
       <Header
         asin={caseContext.asin}
         marketplace={caseContext.marketplace}
+        user={currentUser}
+        isPaidAudit={isCurrentAuditPaid}
+        onOpenAuth={() => {
+          setAuthMode('login');
+          setIsAuthOpen(true);
+        }}
+        onLogout={handleLogout}
+        onOpenDashboard={() => setActiveTab('dashboard')}
         onExportClick={() => setIsExportOpen(true)}
         onResetCase={handleResetCase}
         activeTab={activeTab}
@@ -180,55 +352,199 @@ export default function App() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* Customer Case Context Banner & Intake */}
-        <CaseOverviewCard
-          caseContext={caseContext}
-          hasActiveAnalysis={hasActiveAnalysis}
-          isAnalyzing={isAnalyzing}
-          onOpenAdvisor={() => {
-            setAdvisorInitialPrompt(
-              `Can you guide me on diagnosing ASIN ${caseContext.asin || 'my listing'} against my competitor review gap?`
-            );
-            setActiveTab('ai-advisor');
-          }}
-          onFillMissingData={() => {
-            setActiveTab('audit');
-            const el = document.getElementById('pillar-missing');
-            el?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          onResetCase={handleResetCase}
-          onRunAnalysis={handleRunAnalysis}
-          onLoadPreset={handleLoadPreset}
-          missingDataCount={missingDataCount}
-          onOpenAutomatedDataEntry={() => setActiveTab('automated-data-entry')}
-        />
+        {/* VIEW: CLIENT DASHBOARD */}
+        {activeTab === 'dashboard' && (
+          currentUser ? (
+            <ClientDashboard
+              user={currentUser}
+              audits={userAudits}
+              activeDashboardTab={dashboardSubTab}
+              setActiveDashboardTab={setDashboardSubTab}
+              onSelectAudit={handleSelectAuditFromHistory}
+              onUnlockAudit={(audit) => handleTriggerUnlock(audit)}
+              onStartNewAudit={handleRunAnalysis}
+              onExportPDF={(audit) => {
+                handleSelectAuditFromHistory(audit, 'full');
+                setIsExportOpen(true);
+              }}
+              onLogout={handleLogout}
+              isSubmittingAudit={isAnalyzing}
+            />
+          ) : (
+            <div className="space-y-6">
+              {/* Guest Welcome & Sign In Callout */}
+              <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                  <span className="bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 inline-block">
+                    Amazon FBA Client Platform
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    Sign In to Access Your FBA Audit Workspace
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+                    Create private Amazon ASIN audits, view Free Summaries, unlock certified Full Audit Reports for 299৳, and export high-fidelity consulting PDFs.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 w-full md:w-auto">
+                  <button
+                    id="btn-guest-login"
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setIsAuthOpen(true);
+                    }}
+                    className="flex-1 md:flex-initial px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                  >
+                    Client Sign In
+                  </button>
+                  <button
+                    id="btn-guest-signup"
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('signup');
+                      setIsAuthOpen(true);
+                    }}
+                    className="flex-1 md:flex-initial px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold rounded-xl shadow-md transition cursor-pointer"
+                  >
+                    Create Account
+                  </button>
+                </div>
+              </div>
+
+              {/* Guest Quick Case Intake Form */}
+              <CaseOverviewCard
+                caseContext={caseContext}
+                hasActiveAnalysis={hasActiveAnalysis}
+                isAnalyzing={isAnalyzing}
+                onOpenAdvisor={() => {
+                  setAdvisorInitialPrompt(
+                    `Can you guide me on diagnosing ASIN ${caseContext.asin || 'my listing'} against my competitor review gap?`
+                  );
+                  setActiveTab('ai-advisor');
+                }}
+                onFillMissingData={() => {
+                  setActiveTab('audit');
+                  const el = document.getElementById('pillar-missing');
+                  el?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                onResetCase={handleResetCase}
+                onRunAnalysis={handleRunAnalysis}
+                onLoadPreset={handleLoadPreset}
+                missingDataCount={missingDataCount}
+                onOpenAutomatedDataEntry={() => setActiveTab('automated-data-entry')}
+              />
+            </div>
+          )
+        )}
+
+        {/* VIEW: FREE AUDIT SUMMARY */}
+        {activeTab === 'free-summary' && (
+          activeAudit ? (
+            <FreeAuditSummaryView
+              audit={activeAudit}
+              caseContext={caseContext}
+              onUnlockFullReport={() => handleTriggerUnlock(activeAudit)}
+              onNewAudit={handleResetCase}
+            />
+          ) : (
+            <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-8 space-y-3">
+              <Sparkles className="w-8 h-8 text-amber-500 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900">No Active Audit Selected</h3>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                Please enter a target ASIN and problem statement to generate a fresh Free Summary.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('dashboard');
+                  setDashboardSubTab('new-audit');
+                }}
+                className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl cursor-pointer"
+              >
+                Start New Audit
+              </button>
+            </div>
+          )
+        )}
+
+        {/* VIEW: FULL 4-PILLAR AUDIT REPORT (299৳) */}
+        {activeTab === 'audit' && (
+          <div className="space-y-6">
+            {/* If the current audit is unpaid, display prominent unlock header */}
+            {!isCurrentAuditPaid && (
+              <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-amber-200/70 rounded-xl text-amber-900 shrink-0">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-amber-950">
+                      FULL AUDIT REPORT — 299৳ (Payment Required for Complete Unlock)
+                    </h3>
+                    <p className="text-xs text-amber-800 mt-0.5">
+                      You are previewing the diagnostic structure. Complete the 299৳ payment to unlock all detailed SOP action steps and official certified PDF download.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  id="btn-pillar-unlock-299"
+                  onClick={() => handleTriggerUnlock(activeAudit || undefined)}
+                  className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Unlock Full Report (299৳)</span>
+                </button>
+              </div>
+            )}
+
+            {/* Case Overview Intake (allows switching or editing ASIN) */}
+            <CaseOverviewCard
+              caseContext={caseContext}
+              hasActiveAnalysis={hasActiveAnalysis}
+              isAnalyzing={isAnalyzing}
+              onOpenAdvisor={() => {
+                setAdvisorInitialPrompt(
+                  `Can you guide me on diagnosing ASIN ${caseContext.asin || 'my listing'} against my competitor review gap?`
+                );
+                setActiveTab('ai-advisor');
+              }}
+              onFillMissingData={() => {
+                const el = document.getElementById('pillar-missing');
+                el?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onResetCase={handleResetCase}
+              onRunAnalysis={handleRunAnalysis}
+              onLoadPreset={handleLoadPreset}
+              missingDataCount={missingDataCount}
+              onOpenAutomatedDataEntry={() => setActiveTab('automated-data-entry')}
+            />
+
+            {/* 4-Pillar Diagnostic Component */}
+            <PillarAuditView
+              possibleCauses={possibleCauses}
+              missingMetrics={missingMetrics}
+              recommendations={recommendations}
+              risks={risks}
+              caseContext={caseContext}
+              onUpdateMissingMetric={handleUpdateMissingMetric}
+              onOpenAdvisorWithPrompt={handleOpenAdvisorWithPrompt}
+            />
+          </div>
+        )}
 
         {/* Tab: Automated Data Entry (CSV & Google Sheets) */}
         {activeTab === 'automated-data-entry' && (
           <AutomatedDataEntry
             onSelectCase={(newCase) => {
               handleRunAnalysis(newCase);
-              setActiveTab('audit');
-              showToast(`Imported & activated ASIN ${newCase.asin} (${newCase.marketplace}) into live 4-pillar analysis.`, 'success');
             }}
             onOpenAdvisor={handleOpenAdvisorWithPrompt}
           />
         )}
 
-        {/* Tab 1: 4-Pillar Comprehensive Audit */}
-        {activeTab === 'audit' && (
-          <PillarAuditView
-            possibleCauses={possibleCauses}
-            missingMetrics={missingMetrics}
-            recommendations={recommendations}
-            risks={risks}
-            caseContext={caseContext}
-            onUpdateMissingMetric={handleUpdateMissingMetric}
-            onOpenAdvisorWithPrompt={handleOpenAdvisorWithPrompt}
-          />
-        )}
-
-        {/* Tab 2: Fact vs Assumption Inspector */}
+        {/* Tab: Fact vs Assumption Inspector */}
         {activeTab === 'facts-assumptions' && (
           <FactAssumptionInspector
             caseContext={caseContext}
@@ -236,13 +552,13 @@ export default function App() {
           />
         )}
 
-        {/* Tab 3: Review Velocity & Vine Feasibility Simulator */}
+        {/* Tab: Review Velocity & Vine Feasibility Simulator */}
         {activeTab === 'simulator' && <ReviewVelocitySimulator />}
 
-        {/* Tab 4: Amazon Review TOS Compliance Checker */}
+        {/* Tab: Amazon Review TOS Compliance Checker */}
         {activeTab === 'compliance' && <ComplianceChecker />}
 
-        {/* Tab 5: AI FBA Advisor Deep Dive Chat */}
+        {/* Tab: AI FBA Advisor Deep Dive Chat */}
         {activeTab === 'ai-advisor' && (
           <AIAdvisorChat
             caseContext={caseContext}
@@ -255,7 +571,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <div>
-            <span>Amazon FBA Business Analysis Assistant • Model: Gemini 3.7 Flash</span>
+            <span>Amazon FBA Business Analysis Assistant • Enterprise Client Platform</span>
           </div>
           <div className="flex items-center space-x-4">
             <span>Marketplace: Amazon.com (USA)</span>
@@ -264,6 +580,26 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        initialMode={authMode}
+        onSuccess={(user) => {
+          setCurrentUser(user);
+          loadAudits();
+          showToast(`Welcome, ${user.name}! Your account is active.`, 'success');
+        }}
+      />
+
+      {/* Payment Modal */}
+      <PaymentModal
+        isOpen={isPaymentOpen}
+        onClose={() => setIsPaymentOpen(false)}
+        audit={auditToPay}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
 
       {/* Export Report Modal */}
       <ExportModal
@@ -274,6 +610,8 @@ export default function App() {
         missingMetrics={missingMetrics}
         recommendations={recommendations}
         risks={risks}
+        isPaid={isCurrentAuditPaid}
+        onUnlock={() => handleTriggerUnlock(activeAudit || undefined)}
       />
     </div>
   );

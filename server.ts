@@ -1,8 +1,18 @@
-import express from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
+import {
+  registerUser,
+  loginUser,
+  verifyToken,
+  getUserById,
+  createAuditForUser,
+  getUserAudits,
+  getAuditById,
+  verifyAndUnlockAudit,
+} from './server/store';
 
 dotenv.config();
 
@@ -10,6 +20,34 @@ const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json());
+
+// Extend express Request to include user
+export interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+  };
+}
+
+// Authentication Middleware
+function authenticateToken(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'Authentication required. Please log in.' });
+  }
+
+  const payload = verifyToken(token);
+  if (!payload) {
+    return res.status(403).json({ error: 'Session expired or invalid token. Please log in again.' });
+  }
+
+  req.user = payload;
+  next();
+}
 
 // Lazy-initialize Gemini AI client
 function getGeminiClient(): GoogleGenAI | null {
@@ -29,7 +67,6 @@ function getGeminiClient(): GoogleGenAI | null {
 
 /**
  * Resilient Gemini Content Generator with Exponential Backoff & Model Cascade
- * Automatically handles temporary 503 UNAVAILABLE, 429 rate limits, and network spikes
  */
 async function generateGeminiContentWithRetry(
   ai: GoogleGenAI,
@@ -39,7 +76,6 @@ async function generateGeminiContentWithRetry(
     preferredModel?: string;
   }
 ): Promise<string> {
-  // Model cascade: Fast Flash -> Flash Latest -> 3.7 Flash -> Flash Lite
   const modelsToTry = [
     params.preferredModel || 'gemini-flash-latest',
     'gemini-2.5-flash',
@@ -47,9 +83,7 @@ async function generateGeminiContentWithRetry(
     'gemini-3.1-flash-lite',
   ];
 
-  // Remove duplicates while preserving order
   const uniqueModels = Array.from(new Set(modelsToTry));
-
   let lastError: any = null;
 
   for (const model of uniqueModels) {
@@ -78,11 +112,9 @@ async function generateGeminiContentWithRetry(
           errMsg.includes('fetch failed');
 
         if (!isTransient) {
-          // If permanent error, try next model in cascade
           break;
         }
 
-        // Brief exponential backoff before next attempt
         const delayMs = attempt * 600 + Math.random() * 300;
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
@@ -92,19 +124,12 @@ async function generateGeminiContentWithRetry(
   throw lastError || new Error('All Gemini models are temporarily unavailable.');
 }
 
-/**
- * Heuristic FBA Analysis Synthesizer (Fallback when API experiences high demand)
- */
 function synthesizeFbaAnalysisFallback(
   asin: string,
   marketplace: string,
   problem: string,
   category?: string
 ): string {
-  const isReviewGap = problem.toLowerCase().includes('review') || problem.toLowerCase().includes('competitor');
-  const isRankDrop = problem.toLowerCase().includes('rank') || problem.toLowerCase().includes('cvr') || problem.toLowerCase().includes('drop');
-  const isDefectOrReturn = problem.toLowerCase().includes('return') || problem.toLowerCase().includes('defect') || problem.toLowerCase().includes('quality');
-
   return `# Amazon FBA Comprehensive Strategic Diagnostic
 **Target ASIN:** ${asin || 'B0FVVM1CSC'} | **Marketplace:** ${marketplace || 'USA'} | **Category:** ${category || 'Consumer Products'}
 **Focus Problem:** ${problem}
@@ -139,6 +164,265 @@ function synthesizeFbaAnalysisFallback(
 - **[RISK] Amazon TOS Anti-Manipulation Section 3:** Zero tolerance for review gating, packaging inserts asking for 5-stars only, or conditional customer support redirects.
 - **[RISK] Unit Economics & Margin Compression:** Ensure PPC and Vine discount costs do not create negative unit contributions before scaling ad spend.`;
 }
+
+// ==========================================
+// 1. AUTHENTICATION ROUTES
+// ==========================================
+
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const { name, email, password, confirmPassword } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Full name is required.' });
+    }
+    if (!email || !email.trim()) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+    if (!password || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+    if (password !== confirmPassword) {
+      return res.status(400).json({ error: 'Passwords do not match.' });
+    }
+
+    const { user, token } = await registerUser(name, email, password);
+    res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Registration failed.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const { user, token } = await loginUser(email, password);
+    res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err: any) {
+    res.status(401).json({ error: err.message || 'Invalid credentials.' });
+  }
+});
+
+app.get('/api/auth/me', authenticateToken, (req: AuthenticatedRequest, res) => {
+  const user = getUserById(req.user!.id);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+
+  res.json({
+    success: true,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+    },
+  });
+});
+
+app.post('/api/auth/forgot-password', (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: 'Email address is required.' });
+  }
+  // Safe user feedback
+  res.json({
+    success: true,
+    message: 'If an account exists with this email, a password reset link has been dispatched to your inbox.',
+  });
+});
+
+// ==========================================
+// 2. AUDIT MANAGEMENT ROUTES
+// ==========================================
+
+// Get user's audit history
+app.get('/api/audits', authenticateToken, (req: AuthenticatedRequest, res) => {
+  try {
+    const audits = getUserAudits(req.user!.id);
+    res.json({
+      success: true,
+      audits,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch audits.' });
+  }
+});
+
+// Create new audit case for user (starts clean, isolated to user)
+app.post('/api/audits', authenticateToken, (req: AuthenticatedRequest, res) => {
+  try {
+    const { asin, marketplace, category, customerProblem, sellerContext } = req.body;
+
+    if (!customerProblem || !customerProblem.trim()) {
+      return res.status(400).json({ error: 'Customer problem statement or diagnostic goal is required.' });
+    }
+
+    const newAudit = createAuditForUser(req.user!.id, {
+      asin: asin ? asin.trim().toUpperCase() : '',
+      marketplace: marketplace || 'USA',
+      category: category || 'General',
+      customerProblem: customerProblem.trim(),
+      ...sellerContext,
+    });
+
+    res.json({
+      success: true,
+      audit: {
+        id: newAudit.id,
+        userId: newAudit.userId,
+        asin: newAudit.asin,
+        marketplace: newAudit.marketplace,
+        category: newAudit.category,
+        customerProblem: newAudit.customerProblem,
+        createdAt: newAudit.createdAt,
+        status: newAudit.status,
+        isPaid: newAudit.isPaid,
+        priceBDT: newAudit.priceBDT,
+        freeSummary: newAudit.freeSummary,
+      },
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to create audit case.' });
+  }
+});
+
+// Get single audit by ID (enforcing user isolation and isPaid protection)
+app.get('/api/audits/:id', authenticateToken, (req: AuthenticatedRequest, res) => {
+  try {
+    const audit = getAuditById(req.params.id, req.user!.id);
+    if (!audit) {
+      return res.status(404).json({ error: 'Audit record not found or access denied.' });
+    }
+
+    res.json({
+      success: true,
+      audit,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to retrieve audit.' });
+  }
+});
+
+// ==========================================
+// 3. PAYMENT & FULL REPORT UNLOCK
+// ==========================================
+
+// Create payment intent / order for 299 BDT
+app.post('/api/payment/create-intent', authenticateToken, (req: AuthenticatedRequest, res) => {
+  const { auditId } = req.body;
+  if (!auditId) {
+    return res.status(400).json({ error: 'auditId is required.' });
+  }
+
+  const audit = getAuditById(auditId, req.user!.id);
+  if (!audit) {
+    return res.status(404).json({ error: 'Audit record not found.' });
+  }
+
+  if (audit.isPaid) {
+    return res.json({
+      success: true,
+      message: 'Full Audit Report is already unlocked for this case.',
+      isPaid: true,
+    });
+  }
+
+  res.json({
+    success: true,
+    intent: {
+      auditId,
+      amountBDT: 299,
+      currency: 'BDT',
+      supportedMethods: ['bKash', 'Nagad', 'Card', 'SSLCommerz'],
+      description: `Full 4-Pillar Amazon FBA Diagnostic Audit Report for ASIN ${audit.asin || 'Listing'}`,
+    },
+  });
+});
+
+// Server-side payment verification endpoint
+app.post('/api/payment/verify-transaction', authenticateToken, (req: AuthenticatedRequest, res) => {
+  try {
+    const { auditId, method, transactionId, accountNumber } = req.body;
+
+    if (!auditId || !method || !transactionId) {
+      return res.status(400).json({ error: 'auditId, method, and transactionId are required.' });
+    }
+
+    // Secure verification: Validate on the server
+    const unlockedAudit = verifyAndUnlockAudit(auditId, req.user!.id, {
+      method,
+      transactionId,
+      accountNumber,
+    });
+
+    res.json({
+      success: true,
+      message: 'Payment verified successfully. Full Audit Report has been unlocked!',
+      audit: unlockedAudit,
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Payment verification failed.' });
+  }
+});
+
+// Sandbox payment simulator for testing/instant verification
+app.post('/api/payment/sandbox-pay', authenticateToken, (req: AuthenticatedRequest, res) => {
+  try {
+    const { auditId, method, phoneNumber } = req.body;
+
+    if (!auditId) {
+      return res.status(400).json({ error: 'auditId is required.' });
+    }
+
+    const simTxId = (method || 'BKASH').substring(0, 3).toUpperCase() + Math.random().toString(36).substring(2, 8).toUpperCase() + Date.now().toString().slice(-4);
+
+    const unlockedAudit = verifyAndUnlockAudit(auditId, req.user!.id, {
+      method: method || 'bKash',
+      transactionId: simTxId,
+      accountNumber: phoneNumber || '01700000000',
+    });
+
+    res.json({
+      success: true,
+      message: `299৳ payment verified via ${method || 'bKash'}. Full Audit Report is now unlocked.`,
+      transactionId: simTxId,
+      audit: unlockedAudit,
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Payment processing failed.' });
+  }
+});
+
+// ==========================================
+// 4. EXISTING PRESERVED FBA ENDPOINTS
+// ==========================================
 
 // API Health
 app.get('/api/health', (req, res) => {
@@ -335,7 +619,6 @@ app.post('/api/fba/ask-advisor', async (req, res) => {
   }
 
   const ai = getGeminiClient();
-
   const lastUserMsg = messages.filter((m) => m.role === 'user').slice(-1)[0]?.content || '';
 
   if (!ai) {
@@ -423,6 +706,7 @@ Regarding your inquiry: "${query}"
 4. **Data Verification:** Confirm exact launch dates and historical BSR trends via CamelCamelCamel or Keepa before making pricing or inventory commitments.`;
 }
 
+// Start Server
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -434,7 +718,6 @@ async function startServer() {
     const distPath = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res, next) => {
-      // Don't intercept unmatched API routes
       if (req.path.startsWith('/api')) {
         return next();
       }

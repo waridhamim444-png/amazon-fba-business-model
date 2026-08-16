@@ -35,6 +35,8 @@ interface ExportModalProps {
   missingMetrics: MissingMetricItem[];
   recommendations: RecommendationStep[];
   risks: RiskVerificationItem[];
+  isPaid?: boolean;
+  onUnlock?: () => void;
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({
@@ -45,6 +47,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   missingMetrics,
   recommendations,
   risks,
+  isPaid = true,
+  onUnlock,
 }) => {
   const [activeView, setActiveView] = useState<'executive' | 'markdown'>('executive');
   const [copied, setCopied] = useState<boolean>(false);

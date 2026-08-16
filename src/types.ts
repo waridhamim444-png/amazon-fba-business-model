@@ -69,6 +69,70 @@ export interface SimulatorState {
   averageSalePrice: number;
 }
 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'client' | 'admin';
+  createdAt: string;
+}
+
+export interface FreeAuditSummary {
+  highLevelCauses: string[];
+  keyMissingReports: string[];
+  highLevelRecommendations: string[];
+  majorRisks: string[];
+  overallStatus: 'Needs Attention' | 'Critical Optimization Required' | 'High Potential';
+  completionScore: number;
+  executiveTakeaway: string;
+}
+
+export interface AuditRecord {
+  id: string;
+  userId: string;
+  asin: string;
+  marketplace: MarketplaceCode;
+  category: string;
+  customerProblem: string;
+  createdAt: string;
+  updatedAt: string;
+  status: 'completed' | 'in_progress';
+  isPaid: boolean;
+  paidAt?: string;
+  paymentTransactionId?: string;
+  paymentMethod?: 'bKash' | 'Nagad' | 'Card' | 'SSLCommerz';
+  priceBDT: number; // 299
+  freeSummary: FreeAuditSummary;
+  fullAudit?: {
+    causes: AuditItem[];
+    missingMetrics: MissingMetricItem[];
+    recommendations: RecommendationStep[];
+    risks: RiskVerificationItem[];
+  };
+}
+
+export interface PaymentIntent {
+  auditId: string;
+  amount: number;
+  currency: 'BDT';
+  fee: number;
+}
+
+export interface PaymentVerificationRequest {
+  auditId: string;
+  method: 'bKash' | 'Nagad' | 'Card' | 'SSLCommerz';
+  transactionId: string;
+  accountNumber?: string;
+  otp?: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  token?: string;
+  user?: User;
+  error?: string;
+}
+
 export interface ImportedCaseRow {
   id: string;
   asin: string;
