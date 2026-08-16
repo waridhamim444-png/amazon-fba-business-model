@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Sparkles, Download, RefreshCw, BarChart3, AlertCircle, FileSpreadsheet } from 'lucide-react';
+import { ShieldCheck, Sparkles, Download, RefreshCw, BarChart3, AlertCircle, FileSpreadsheet, PlusCircle } from 'lucide-react';
 import { MarketplaceCode } from '../types';
 
 interface HeaderProps {
@@ -48,11 +48,11 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center space-x-2 sm:space-x-3">
             <button
               onClick={onResetCase}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-              title="Reset to original case parameters"
+              className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors"
+              title="Start a fresh Amazon FBA case analysis"
             >
-              <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-              Reset Case
+              <PlusCircle className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
+              New Case
             </button>
             <button
               onClick={onExportClick}

@@ -38,38 +38,39 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const problemStatement = caseContext?.customerProblem?.trim() ? caseContext.customerProblem.trim() : 'Not provided';
   const category = caseContext?.category?.trim() ? caseContext.category.trim() : 'Not provided';
 
-  // Fallback diagnostic if state arrays are empty but case has context
-  const fallbackDiagnostic = caseContext?.customerProblem?.trim()
-    ? generateCustomDiagnostic(caseContext)
-    : null;
+  // Fallback diagnostic only if state arrays are empty and active case has context
+  const fallbackDiagnostic =
+    caseContext?.customerProblem?.trim() || caseContext?.asin?.trim()
+      ? generateCustomDiagnostic(caseContext)
+      : null;
 
   const activeCauses =
     causes && causes.length > 0
       ? causes
       : fallbackDiagnostic?.causes && fallbackDiagnostic.causes.length > 0
       ? fallbackDiagnostic.causes
-      : BASELINE_POSSIBLE_CAUSES;
+      : [];
 
   const activeMissingMetrics =
     missingMetrics && missingMetrics.length > 0
       ? missingMetrics
       : fallbackDiagnostic?.missingMetrics && fallbackDiagnostic.missingMetrics.length > 0
       ? fallbackDiagnostic.missingMetrics
-      : MISSING_METRICS_LIST;
+      : [];
 
   const activeRecommendations =
     recommendations && recommendations.length > 0
       ? recommendations
       : fallbackDiagnostic?.recommendations && fallbackDiagnostic.recommendations.length > 0
       ? fallbackDiagnostic.recommendations
-      : PRACTICAL_RECOMMENDATIONS;
+      : [];
 
   const activeRisks =
     risks && risks.length > 0
       ? risks
       : fallbackDiagnostic?.risks && fallbackDiagnostic.risks.length > 0
       ? fallbackDiagnostic.risks
-      : RISKS_AND_VERIFICATION;
+      : [];
 
   const formattedReport = `# AMAZON FBA BUSINESS ANALYSIS AUDIT REPORT
 ================================================================================

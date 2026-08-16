@@ -23,13 +23,13 @@ import { FBACaseContext, MissingMetricItem, AuditItem, RecommendationStep, RiskV
 import { CheckCircle2, AlertCircle, X, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [caseContext, setCaseContext] = useState<FBACaseContext>(INITIAL_CASE);
-  const [possibleCauses, setPossibleCauses] = useState<AuditItem[]>(BASELINE_POSSIBLE_CAUSES);
+  const [caseContext, setCaseContext] = useState<FBACaseContext>(EMPTY_CASE);
+  const [possibleCauses, setPossibleCauses] = useState<AuditItem[]>([]);
   const [missingMetrics, setMissingMetrics] = useState<MissingMetricItem[]>(MISSING_METRICS_LIST);
-  const [recommendations, setRecommendations] = useState<RecommendationStep[]>(PRACTICAL_RECOMMENDATIONS);
-  const [risks, setRisks] = useState<RiskVerificationItem[]>(RISKS_AND_VERIFICATION);
+  const [recommendations, setRecommendations] = useState<RecommendationStep[]>([]);
+  const [risks, setRisks] = useState<RiskVerificationItem[]>([]);
 
-  const [hasActiveAnalysis, setHasActiveAnalysis] = useState<boolean>(true);
+  const [hasActiveAnalysis, setHasActiveAnalysis] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>('audit');
   const [isExportOpen, setIsExportOpen] = useState<boolean>(false);

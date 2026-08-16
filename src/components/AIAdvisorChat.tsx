@@ -35,7 +35,7 @@ export const AIAdvisorChat: React.FC<AIAdvisorChatProps> = ({
   // Sync welcome message if case changes
   useEffect(() => {
     setMessages([getInitialWelcome(caseContext.asin, caseContext.marketplace)]);
-  }, [caseContext.asin, caseContext.marketplace]);
+  }, [caseContext.asin, caseContext.marketplace, caseContext.customerProblem]);
 
   useEffect(() => {
     if (initialPrompt) {

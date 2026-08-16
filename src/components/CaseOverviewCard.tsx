@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   HelpCircle,
   AlertTriangle,
@@ -14,7 +14,8 @@ import {
   Globe,
   Tag,
   Check,
-  FileSpreadsheet
+  FileSpreadsheet,
+  RotateCcw
 } from 'lucide-react';
 import { FBACaseContext, MarketplaceCode } from '../types';
 import { CASE_PRESETS, CasePreset } from '../data/fbaCaseData';
@@ -50,16 +51,17 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
   const [inputProblem, setInputProblem] = useState<string>(caseContext.customerProblem || '');
   const [inputCategory, setInputCategory] = useState<string>(caseContext.category || '');
 
-  // Sync state if caseContext changes from parent
+  const asinInputRef = useRef<HTMLInputElement>(null);
+
+  // Sync state whenever caseContext or hasActiveAnalysis changes
   useEffect(() => {
     setInputAsin(caseContext.asin || '');
     setInputMarketplace(caseContext.marketplace || 'USA');
     setInputProblem(caseContext.customerProblem || '');
     setInputCategory(caseContext.category || '');
+
     if (!hasActiveAnalysis || !caseContext.asin) {
       setIsEditing(true);
-    } else {
-      setIsEditing(false);
     }
   }, [caseContext, hasActiveAnalysis]);
 
@@ -71,7 +73,7 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
       ...caseContext,
       asin: inputAsin.trim().toUpperCase() || 'UNASSIGNED_ASIN',
       marketplace: inputMarketplace,
-      customerProblem: inputProblem.trim() || 'General FBA listing performance and review diagnostics.',
+      customerProblem: inputProblem.trim() || 'General Amazon FBA listing performance and review diagnostic.',
       category: inputCategory.trim() || undefined,
     });
     setIsEditing(false);
@@ -84,6 +86,26 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
     setInputCategory(preset.category);
     onLoadPreset(preset);
     setIsEditing(false);
+  };
+
+  const handleStartNewCase = () => {
+    setInputAsin('');
+    setInputMarketplace('USA');
+    setInputProblem('');
+    setInputCategory('');
+    setIsEditing(true);
+    onResetCase();
+    setTimeout(() => {
+      asinInputRef.current?.focus();
+    }, 50);
+  };
+
+  const handleClearInputsOnly = () => {
+    setInputAsin('');
+    setInputProblem('');
+    setInputCategory('');
+    setInputMarketplace('USA');
+    asinInputRef.current?.focus();
   };
 
   return (
@@ -100,7 +122,7 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                   Case Intake & Problem Definition
                 </span>
                 <span className="text-xs text-slate-500">
-                  Define your ASIN and problem statement to generate an anti-hallucination diagnostic
+                  Enter any ASIN and problem statement to generate an anti-hallucination diagnostic
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900">
@@ -120,8 +142,18 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                   Import from CSV / Sheets
                 </button>
               )}
+              <button
+                type="button"
+                onClick={handleStartNewCase}
+                className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors"
+                title="Start a completely new blank case"
+              >
+                <PlusCircle className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
+                New Case
+              </button>
               {hasActiveAnalysis && caseContext.asin && (
                 <button
+                  type="button"
                   onClick={() => setIsEditing(false)}
                   className="text-xs font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
                 >
@@ -177,12 +209,13 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                   Target ASIN (Amazon Standard Identification Number)
                 </label>
                 <input
+                  ref={asinInputRef}
                   type="text"
                   value={inputAsin}
                   onChange={(e) => setInputAsin(e.target.value.toUpperCase())}
-                  placeholder="e.g. B0FVVM1CSC"
+                  placeholder="e.g. B08N5WRWNW"
                   maxLength={10}
-                  className="w-full text-xs font-mono font-semibold uppercase bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
+                  className="w-full text-xs font-mono font-semibold uppercase bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-hidden text-slate-900"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">10-character alphanumeric Amazon identifier</p>
               </div>
@@ -234,7 +267,6 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                 rows={3}
                 placeholder="Describe your current listing problem (e.g. 'My competitor has 10x more reviews than my listing, and I want to understand what I can improve compliantly' or 'Our conversion rate dropped after competitor launched low-price variation')..."
                 className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg p-3 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-hidden text-slate-800"
-                required
               />
             </div>
 
@@ -243,11 +275,19 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={onResetCase}
+                  onClick={handleClearInputsOnly}
                   className="inline-flex items-center px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                  Clear All Inputs
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                  Clear Inputs
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStartNewCase}
+                  className="inline-flex items-center px-3 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-red-600" />
+                  Reset Full Case
                 </button>
               </div>
 
@@ -255,7 +295,7 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                 <button
                   type="submit"
                   disabled={isAnalyzing || (!inputProblem.trim() && !inputAsin.trim())}
-                  className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors disabled:opacity-40"
+                  className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isAnalyzing ? (
                     <>
@@ -299,26 +339,38 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {onOpenAutomatedDataEntry && (
-                <button
-                  onClick={onOpenAutomatedDataEntry}
-                  className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors"
-                  title="Import cases from Google Sheets / CSV"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
-                  Import Cases (CSV)
-                </button>
-              )}
               <button
+                type="button"
+                onClick={handleStartNewCase}
+                className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors"
+                title="Start a new case with blank inputs"
+              >
+                <PlusCircle className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+                + New Case
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsEditing(true)}
                 className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors"
                 title="Edit ASIN, Marketplace, or Problem Statement"
               >
                 <Edit3 className="w-3.5 h-3.5 mr-1.5 text-slate-600" />
-                Edit / Switch Case
+                Edit / Switch ASIN
               </button>
+              {onOpenAutomatedDataEntry && (
+                <button
+                  type="button"
+                  onClick={onOpenAutomatedDataEntry}
+                  className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors"
+                  title="Import cases from Google Sheets / CSV"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
+                  Import (CSV)
+                </button>
+              )}
               <button
-                onClick={onResetCase}
+                type="button"
+                onClick={handleStartNewCase}
                 className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors"
                 title="Clear current case and start fresh"
               >
@@ -326,6 +378,7 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                 Reset Case
               </button>
               <button
+                type="button"
                 onClick={onFillMissingData}
                 className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors"
               >
@@ -333,6 +386,7 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
                 Missing Data ({missingDataCount})
               </button>
               <button
+                type="button"
                 onClick={onOpenAdvisor}
                 className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs transition-colors"
               >
@@ -345,9 +399,19 @@ export const CaseOverviewCard: React.FC<CaseOverviewCardProps> = ({
           {/* Customer Problem Statement */}
           <div className="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-lg p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                <HelpCircle className="w-4 h-4 text-amber-500" />
-                Customer Problem Statement
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <HelpCircle className="w-4 h-4 text-amber-500" />
+                  Customer Problem Statement
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="text-xs text-amber-700 hover:text-amber-900 font-medium inline-flex items-center gap-1 hover:underline"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  Change Problem
+                </button>
               </div>
               <p className="text-sm font-medium text-slate-800 italic">
                 "{caseContext.customerProblem}"
