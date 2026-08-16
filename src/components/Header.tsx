@@ -9,11 +9,11 @@ import {
   PlusCircle,
   User as UserIcon,
   LayoutDashboard,
-  Lock,
   LogOut,
   CheckCircle2,
   Sliders,
-  ChevronRight
+  HelpCircle,
+  PhoneCall
 } from 'lucide-react';
 import { MarketplaceCode, User } from '../types';
 
@@ -66,17 +66,10 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   Amazon FBA Business Analysis
                 </h1>
-                {isPaidAudit ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-[#2B2014] text-[#E6CA65] border border-[#C59A3F]/60 shadow-xs">
-                    <CheckCircle2 className="w-3 h-3 mr-1 text-[#D4AF37]" />
-                    FULL AUDIT REPORT (299৳)
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#251E17] text-[#D5C6AA] border border-[#48392B]">
-                    <Sparkles className="w-3 h-3 mr-1 text-[#C59A3F]" />
-                    FREE SUMMARY
-                  </span>
-                )}
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-[#2B2014] text-[#E6CA65] border border-[#C59A3F]/60 shadow-xs">
+                  <CheckCircle2 className="w-3 h-3 mr-1 text-[#D4AF37]" />
+                  FREE AUDIT PLATFORM
+                </span>
               </div>
               <p className="text-xs text-[#A89885] mt-0.5 flex items-center gap-1.5">
                 <span>Marketplace:</span>
@@ -111,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="Start a fresh Amazon FBA case analysis"
             >
               <PlusCircle className="w-3.5 h-3.5 mr-1.5 text-[#C59A3F]" />
-              <span>New Case</span>
+              <span>New Audit</span>
             </button>
 
             <button
@@ -190,14 +183,11 @@ export const Header: React.FC<HeaderProps> = ({
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition flex items-center cursor-pointer ${
               activeTab === 'audit'
                 ? 'bg-[#C59A3F] text-[#140E09] shadow-xs'
-                : isPaidAudit
-                ? 'text-[#E6CA65] bg-[#2A2015] hover:bg-[#382B1D] border border-[#C59A3F]/40'
-                : 'text-[#C7B9A7] hover:text-[#FAF7F2] hover:bg-[#251D16]'
+                : 'text-[#E6CA65] bg-[#2A2015] hover:bg-[#382B1D] border border-[#C59A3F]/40'
             }`}
           >
             <BarChart3 className={`w-3.5 h-3.5 mr-1.5 ${activeTab === 'audit' ? 'text-[#140E09]' : 'text-[#D4AF37]'}`} />
-            <span>FULL AUDIT REPORT (299৳)</span>
-            {!isPaidAudit && <Lock className="w-3 h-3 ml-1.5 text-[#D4AF37]" />}
+            <span>4-PILLAR AUDIT REPORT</span>
           </button>
 
           <button
@@ -262,7 +252,34 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#E6CA65]" />
-            AI FBA Advisor (Q&A)
+            AI FBA Advisor
+          </button>
+
+          {/* Support & Contact Tabs */}
+          <button
+            id="tab-nav-support"
+            onClick={() => setActiveTab('support')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition flex items-center cursor-pointer ${
+              activeTab === 'support'
+                ? 'bg-[#C59A3F] text-[#140E09] shadow-xs'
+                : 'text-[#C7B9A7] hover:text-[#FAF7F2] hover:bg-[#251D16]'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5 mr-1.5 text-[#C59A3F]" />
+            Client Support
+          </button>
+
+          <button
+            id="tab-nav-contact"
+            onClick={() => setActiveTab('contact')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition flex items-center cursor-pointer ${
+              activeTab === 'contact'
+                ? 'bg-[#C59A3F] text-[#140E09] shadow-xs'
+                : 'text-[#C7B9A7] hover:text-[#FAF7F2] hover:bg-[#251D16]'
+            }`}
+          >
+            <PhoneCall className="w-3.5 h-3.5 mr-1.5 text-[#C59A3F]" />
+            Contact Us
           </button>
         </div>
       </div>
